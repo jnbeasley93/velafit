@@ -8,11 +8,11 @@ import styles from './EditScheduleModal.module.css';
 
 const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TIME_OPTIONS = [
-  { value: '15', label: '15 min — quick' },
-  { value: '30', label: '30 min — focused' },
-  { value: '45', label: '45 min — full' },
-  { value: '60', label: '60 min — extended' },
-  { value: '90', label: '90 min — programme' },
+  { value: '15', label: '15 min: quick' },
+  { value: '30', label: '30 min: focused' },
+  { value: '45', label: '45 min: full' },
+  { value: '60', label: '60 min: extended' },
+  { value: '90', label: '90 min: programme' },
 ];
 
 function getTimeBreakdown(totalMins, noMindGames) {

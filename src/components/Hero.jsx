@@ -20,7 +20,7 @@ export default function Hero({ onBuildPlan }) {
         </h1>
         <p className={styles.sub}>
           Most fitness plans fail because they ignore real life. VelaFit starts
-          with your schedule — not the other way around.
+          with your schedule, not the other way around.
         </p>
         <div className={styles.actions}>
           <a
@@ -73,7 +73,7 @@ export default function Hero({ onBuildPlan }) {
               around the time you actually have.
             </p>
             <p>
-              Progress doesn't come from intensity alone — it comes from
+              Progress doesn't come from intensity alone. It comes from
               consistency, and consistency comes from a plan that adapts.
             </p>
           </div>

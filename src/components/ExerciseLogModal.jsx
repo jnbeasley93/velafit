@@ -115,7 +115,7 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
             <p className={styles.prevSession}>
               Last time: {lastSession.sets}&times;{lastSession.reps}
               {lastSession.weight_lbs > 0 ? ` @ ${lastSession.weight_lbs}lbs` : ''}
-              {lastSession.intensity_feel != null ? ` — Felt: ${lastSession.intensity_feel}/5` : ''}
+              {lastSession.intensity_feel != null ? ` (Felt: ${lastSession.intensity_feel}/5)` : ''}
             </p>
           )}
         </div>

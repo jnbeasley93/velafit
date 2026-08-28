@@ -9,11 +9,11 @@ import styles from './PlanBuilderModal.module.css';
 const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const TIME_OPTIONS = [
-  { value: '15', label: '15 min — quick movement' },
-  { value: '30', label: '30 min — focused session' },
-  { value: '45', label: '45 min — full session' },
-  { value: '60', label: '60 min — extended session' },
-  { value: '90', label: '90 min — full programme' },
+  { value: '15', label: '15 min: quick movement' },
+  { value: '30', label: '30 min: focused session' },
+  { value: '45', label: '45 min: full session' },
+  { value: '60', label: '60 min: extended session' },
+  { value: '90', label: '90 min: full programme' },
 ];
 
 const GOALS = [
@@ -52,12 +52,12 @@ function getTimeBreakdown(totalMins, noMindGames) {
 
 function sessionDesc(mins) {
   if (mins <= 15)
-    return 'Quick movement session — 1 priority block. Short and focused.';
+    return 'Quick movement session: 1 priority block. Short and focused.';
   if (mins <= 30)
-    return 'Focused session — upper & lower body priority blocks.';
+    return 'Focused session: upper & lower body priority blocks.';
   if (mins <= 45)
-    return 'Full-body session — priority blocks first. If time runs short, complete the first two and continue tomorrow.';
-  return 'Extended session — full programme with conditioning. Use the extra time well.';
+    return 'Full-body session: priority blocks first. If time runs short, complete the first two and continue tomorrow.';
+  return 'Extended session: full programme with conditioning. Use the extra time well.';
 }
 
 function getTodayName() {
@@ -274,7 +274,7 @@ export default function PlanBuilderModal({ open, onClose, onStartSession }) {
           <div className={styles.planResultShow}>
             <h3>You're all set, {displayName}.</h3>
             <p className={styles.resultSummary}>
-              Your plan has been saved. Your dashboard is coming soon — Vela
+              Your plan has been saved. Your dashboard is coming soon. Vela
               will notify you when it's ready.
             </p>
             <p className={styles.resultGoal}>

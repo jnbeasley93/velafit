@@ -13,12 +13,12 @@ import styles from './OnboardingSurvey.module.css';
 const NOTIF_SUPPORTED = typeof window !== 'undefined' && 'Notification' in window;
 
 export const NOTIFICATION_TIME_MAP = {
-  '🌅 Early Bird — 5:30 AM': '05:30',
-  '☀️ Morning — 7:00 AM': '07:00',
-  '🏃 Midmorning — 9:00 AM': '09:00',
-  '🥗 Lunch — 12:00 PM': '12:00',
-  '🌇 After Work — 5:00 PM': '17:00',
-  '🌙 Night Owl — 7:30 PM': '19:30',
+  '🌅 Early Bird (5:30 AM)': '05:30',
+  '☀️ Morning (7:00 AM)': '07:00',
+  '🏃 Midmorning (9:00 AM)': '09:00',
+  '🥗 Lunch (12:00 PM)': '12:00',
+  '🌇 After Work (5:00 PM)': '17:00',
+  '🌙 Night Owl (7:30 PM)': '19:30',
 };
 
 export const NOTIFICATION_TIME_OPTIONS = Object.keys(NOTIFICATION_TIME_MAP);
@@ -67,7 +67,7 @@ const PROFILE_STEPS = [
   {
     key: 'equipment',
     title: 'Available equipment',
-    vela: "What do you have access to? Select all that apply — I'll build around whatever you've got.",
+    vela: "What do you have access to? Select all that apply. I'll build around whatever you've got.",
     type: 'multi',
     exclusive: 'None — bodyweight only',
     options: [
@@ -82,7 +82,7 @@ const PROFILE_STEPS = [
   {
     key: 'mind_games',
     title: 'Mind game preferences',
-    vela: "VelaFit includes short cognitive games between sets and after sessions. Pick what sounds fun — you can change these later in settings.",
+    vela: "VelaFit includes short cognitive games between sets and after sessions. Pick what sounds fun. You can change these later in settings.",
     type: 'multi',
     exclusive: 'No mind games',
     options: [
@@ -101,13 +101,13 @@ const FULL_STEPS = [
   {
     key: 'training_days',
     title: 'When can you train?',
-    vela: "Pick your training days — even two is a real plan. I'll place rest days around them and adapt when life shifts.",
+    vela: "Pick your training days. Even two is a real plan. I'll place rest days around them and adapt when life shifts.",
     type: 'days',
   },
   {
     key: 'notifications',
     title: 'When should Vela check in?',
-    vela: "Consistency beats intensity. Tell me when to nudge you on training days — nothing spammy, just Vela checking in.",
+    vela: "Consistency beats intensity. Tell me when to nudge you on training days. Nothing spammy, just Vela checking in.",
     type: 'notifications',
     perks: [
       '🏋️ Training day reminders at your time',
@@ -499,7 +499,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
                 </>
               )}
               <p className={styles.fieldHint}>
-                Every day can be different — tweak any of this later from your
+                Every day can be different. Tweak any of this later from your
                 dashboard.
               </p>
             </div>
@@ -536,7 +536,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
               )}
               {notifBlocked && (
                 <p className={styles.fieldHint}>
-                  Notifications are blocked in this browser — you can enable
+                  Notifications are blocked in this browser. You can enable
                   them later from Settings.
                 </p>
               )}
@@ -551,7 +551,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
 
           {saveError && (
             <p className={styles.saveError}>
-              Couldn&apos;t save your setup — check your connection and try
+              Couldn&apos;t save your setup. Check your connection and try
               again. Your answers are still here.
             </p>
           )}
@@ -577,7 +577,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
                       : saving
                         ? 'Saving...'
                         : saveError
-                          ? 'Retry — Enable Reminders →'
+                          ? 'Retry: Enable Reminders →'
                           : 'Enable Reminders →'}
                   </button>
                   <button

@@ -10,7 +10,7 @@ function AboutBody() {
         <p className={styles.body}>
           I spent years working in the fitness industry with a degree in
           Kinesiology and a minor in Nutrition. And in all that time, the
-          thing that frustrated me most wasn't a lack of information — it
+          thing that frustrated me most wasn't a lack of information. It
           was watching people give up.
         </p>
         <p className={styles.body}>
@@ -25,7 +25,7 @@ function AboutBody() {
           you feel better just makes you feel like you've already failed.
         </p>
         <p className={styles.body}>
-          VelaFit was built differently. We meet you where you are — your
+          VelaFit was built differently. We meet you where you are: your
           schedule, your equipment, your home, your goals. A 15-minute
           session at home counts. A journal entry at midnight counts. A
           Sudoku puzzle between meetings counts. Progress isn't linear,
@@ -41,7 +41,7 @@ function AboutBody() {
           "Frogs can't jump backwards."
         </blockquote>
         <p className={styles.body}>
-          A frog starts life as a tadpole — confined to water — and
+          A frog starts life as a tadpole, confined to water, and
           transforms into a creature that can thrive on land and in
           water, leaping forward in short powerful bursts. That's exactly
           the kind of progress we're after here. Not giant leaps.
@@ -54,8 +54,8 @@ function AboutBody() {
         <p className={styles.body}>
           In many traditions, the frog is a symbol of transformation,
           rebirth, and emotional healing. That felt right. Because if you
-          stick with this — not just the workouts, but the journaling,
-          the breathing, the mind games, the nutrition — you won't just
+          stick with this (not just the workouts, but the journaling,
+          the breathing, the mind games, the nutrition), you won't just
           get stronger. You'll feel different. That's the real goal.
         </p>
       </section>
@@ -66,8 +66,8 @@ function AboutBody() {
         <h2 className={styles.sectionTitle}>A note on the mind.</h2>
         <p className={styles.body}>
           I have seen firsthand what Alzheimer's and Dementia does to people
-          and their families — and it changed how I think about health. The brain needs training
-          just as much as the body does. That's why Sharpen exists — not
+          and their families, and it changed how I think about health. The brain needs training
+          just as much as the body does. That's why Sharpen exists. Not
           as a gimmick, but as a genuine daily practice. Five minutes of
           focused cognitive work every day compounds over time, just like
           physical training does.
@@ -82,7 +82,7 @@ function AboutBody() {
           yourself.
         </h2>
         <p className={styles.statementSub}>
-          Even if you can't work out today — a journal entry, a breathing
+          Even if you can't work out today, a journal entry, a breathing
           exercise, or a challenging puzzle can still shift your mood.
           Health is more than the gym. VelaFit is proof of that.
         </p>
@@ -94,7 +94,7 @@ function AboutBody() {
         <h3 className={styles.founderTitle}>Built by someone who gets it.</h3>
         <p className={styles.founderBody}>
           Kinesiology degree. Minor in Nutrition. Years in the fitness
-          industry. And yes — someone who has also gotten frustrated with
+          industry. And yes, someone who has also gotten frustrated with
           fitness apps and quit. VelaFit is the app I wished existed.
         </p>
       </section>

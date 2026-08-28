@@ -25,17 +25,17 @@ function getTimeBreakdown(totalMins, noMindGames) {
 const staticPlanItems = [
   {
     dot: 'dot',
-    text: 'Full-body strength session — priority blocks first. If time runs short, complete the first two and continue tomorrow.',
+    text: 'Full-body strength session: priority blocks first. If time runs short, complete the first two and continue tomorrow.',
     duration: '45 min',
   },
   {
     dot: 'dotGold',
-    text: "5-minute brain break — today's crossword is queued and ready.",
+    text: "5-minute brain break: today's crossword is queued and ready.",
     duration: '5 min',
   },
   {
     dot: 'dotGold',
-    text: 'Journal prompt: What got in the way this week — and what adjusted?',
+    text: 'Journal prompt: What got in the way this week, and what adjusted?',
     duration: '8 min',
   },
   {
@@ -73,7 +73,7 @@ export default function DailyBriefing() {
     const items = [];
     items.push({
       dot: 'dot',
-      text: `${todayFullName} workout — ${breakdown.workout} min session scaled to your intensity level.`,
+      text: `${todayFullName} workout: ${breakdown.workout} min session scaled to your intensity level.`,
       duration: `${breakdown.workout} min`,
     });
     if (breakdown.journal > 0) {
@@ -86,7 +86,7 @@ export default function DailyBriefing() {
     if (breakdown.mindGame > 0) {
       items.push({
         dot: 'dotGold',
-        text: "Mind game queued — a short cognitive challenge to sharpen your focus.",
+        text: "Mind game queued: a short cognitive challenge to sharpen your focus.",
         duration: `${breakdown.mindGame} min`,
       });
     }
@@ -96,7 +96,7 @@ export default function DailyBriefing() {
   const footerMessage = hasPlan
     ? isTrainingDay
       ? 'Your plan is ready.'
-      : 'Rest Day — Recovery is part of the plan.'
+      : 'Rest Day. Recovery is part of the plan.'
     : user
       ? 'Build your plan to get started.'
       : 'Your plan is ready.';
@@ -115,7 +115,7 @@ export default function DailyBriefing() {
           </h2>
           <p className={styles.body}>
             Every morning Vela delivers a clear, concise briefing. No decisions
-            required — just direction. This is what leadership looks like.
+            required, just direction. This is what leadership looks like.
           </p>
         </div>
 
@@ -123,7 +123,7 @@ export default function DailyBriefing() {
           <div className={styles.cardHeader}>
             <span className={styles.cardTitle}>
               {hasPlan && isTrainingDay
-                ? `${todayFullName} — ${todayMins} min`
+                ? `${todayFullName}: ${todayMins} min`
                 : hasPlan && !isTrainingDay
                   ? 'Rest Day'
                   : "Today's Plan"}

@@ -31,7 +31,7 @@ export const INSTALL_CONTENT = {
     steps: [
       '📤 Tap the Share button at the bottom of your browser',
       '📲 Scroll down and tap "Add to Home Screen"',
-      '✅ Tap "Add" — done!',
+      '✅ Tap "Add". Done!',
     ],
     showArrow: true,
   },
@@ -41,7 +41,7 @@ export const INSTALL_CONTENT = {
     steps: [
       '⋮ Tap the three dots menu in the top right',
       '📲 Tap "Add to Home Screen" or "Install App"',
-      '✅ Tap "Add" — done!',
+      '✅ Tap "Add". Done!',
     ],
     showArrow: false,
   },
@@ -144,7 +144,7 @@ export default function InstallPrompt({ open, onClose }) {
           <img src={velaImg} alt="" className={styles.mascot} />
           <h2 className={styles.title}>Installed! 🎉</h2>
           <p className={styles.velaLine}>
-            Vela is one tap away now — see you on the home screen. 🐸
+            Vela is one tap away now. See you on the home screen. 🐸
           </p>
         </div>
       </div>

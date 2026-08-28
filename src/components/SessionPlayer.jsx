@@ -210,7 +210,7 @@ function MindGamePhase({ preferences, onDone }) {
         <h3 className={styles.mindTitle}>Sharpen your mind</h3>
         <p className={styles.mindSub}>
           Round out your session with a quick cognitive puzzle. Sharpen has
-          Sudoku, word, memory, logic, and crossword games — five to ten
+          Sudoku, word, memory, logic, and crossword games. Five to ten
           minutes keeps your focus as fit as the rest of you.
         </p>
         {prefs.length > 0 && (
@@ -453,7 +453,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
           <button className={styles.btnPrimary} onClick={goNext}>
             {exIndex === total - 1
               ? 'Finish Workout →'
-              : 'Done — Next Exercise →'}
+              : 'Done. Next Exercise →'}
           </button>
         </div>
       )}

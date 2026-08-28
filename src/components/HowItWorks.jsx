@@ -5,7 +5,7 @@ const steps = [
   {
     num: '01',
     title: 'Map your available time',
-    desc: "Tell us which days you have and how much time — even 15 minutes counts. Your schedule is the foundation, not an afterthought.",
+    desc: "Tell us which days you have and how much time. Even 15 minutes counts. Your schedule is the foundation, not an afterthought.",
   },
   {
     num: '02',
@@ -15,12 +15,12 @@ const steps = [
   {
     num: '03',
     title: 'The plan adjusts automatically',
-    desc: "Missed a session? The plan recalibrates — no guilt, no catching up. Progress doesn't reset. It recalibrates.",
+    desc: "Missed a session? The plan recalibrates. No guilt, no catching up. Progress doesn't reset. It recalibrates.",
   },
   {
     num: '04',
     title: 'Weekly review with Vela',
-    desc: "Each week, Vela reviews what actually happened and refines the structure. Not a pep talk — a system update.",
+    desc: "Each week, Vela reviews what actually happened and refines the structure. Not a pep talk. A system update.",
   },
 ];
 

@@ -84,7 +84,7 @@ export default function LogWalkModal({ open, onClose, onSaved }) {
         <div className={styles.header}>
           <h2>Log a Walk</h2>
           <p className={styles.velaLine}>
-            Bonus movement. It counts — it always counts.
+            Bonus movement. It counts. It always counts.
           </p>
         </div>
 

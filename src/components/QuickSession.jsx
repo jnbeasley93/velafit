@@ -39,7 +39,7 @@ export function QuickSessionModal({ open, onClose, onStart }) {
       <div className={styles.modal}>
         <div className={styles.header}>
           <h2>Quick Session</h2>
-          <p>No plan needed — just pick a time and go.</p>
+          <p>No plan needed. Just pick a time and go.</p>
         </div>
 
         <div className={styles.body}>

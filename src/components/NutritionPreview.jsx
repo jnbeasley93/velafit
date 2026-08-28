@@ -4,7 +4,7 @@ const principles = [
   {
     icon: '🥗',
     title: 'Eat Whole Foods',
-    text: "Build most meals around foods you can recognise and prepare simply. Highly processed foods aren't banned — they're just not the foundation.",
+    text: "Build most meals around foods you can recognise and prepare simply. Highly processed foods aren't banned. They're just not the foundation.",
   },
   {
     icon: '🚫',

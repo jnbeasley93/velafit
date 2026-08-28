@@ -306,7 +306,7 @@ export default function Dashboard({ onStartSession, onBuildPlan, onQuickSession,
               <div>
                 <strong>Welcome back!</strong>
                 <p>
-                  It's been {daysSinceActivity} days. No guilt — frogs can't
+                  It's been {daysSinceActivity} days. No guilt. Frogs can't
                   jump backwards.
                 </p>
               </div>
@@ -384,7 +384,7 @@ export default function Dashboard({ onStartSession, onBuildPlan, onQuickSession,
             completedToday ? (
               <div className={styles.todayCard}>
                 <div className={styles.todayLabel}>Today's Session</div>
-                <h2 className={styles.todayTitle}>✓ {todayFullName} — done</h2>
+                <h2 className={styles.todayTitle}>✓ {todayFullName}: done</h2>
                 {(todayLog?.session_length || todayLog?.feeling_rating) && (
                   <p className={styles.todayMeta}>
                     {todayLog?.session_length ? `${todayLog.session_length} min` : ''}
@@ -401,7 +401,7 @@ export default function Dashboard({ onStartSession, onBuildPlan, onQuickSession,
             <div className={styles.todayCard}>
               <div className={styles.todayLabel}>Today's Session</div>
               <h2 className={styles.todayTitle}>
-                {todayFullName} — {todayMins} min
+                {todayFullName}: {todayMins} min
               </h2>
               <p className={styles.todayMeta}>
                 {breakdown.workout}m workout
@@ -482,7 +482,7 @@ export default function Dashboard({ onStartSession, onBuildPlan, onQuickSession,
           <button className={styles.installBanner} onClick={handleInstallBanner}>
             <span className={styles.installBannerIcon}>📲</span>
             <span className={styles.installBannerText}>
-              <strong>Install for reminders</strong> — VelaFit on your home
+              <strong>Install for reminders</strong>: VelaFit on your home
               screen is what turns on workout notifications.
             </span>
             <span className={styles.installBannerCta}>Install →</span>

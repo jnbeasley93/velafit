@@ -12,7 +12,7 @@ const cards = [
   {
     icon: '✍️',
     title: 'Personal Journal',
-    desc: 'Structured prompts or free-write — your choice. Designed for five to ten minute sessions that build self-awareness and reinforce consistency over time.',
+    desc: 'Structured prompts or free-write. Your choice. Designed for five to ten minute sessions that build self-awareness and reinforce consistency over time.',
     freeTags: ['Daily Prompts', 'Free Write'],
     proTags: ['Weekly Reflection', 'Progress Log'],
   },
@@ -30,7 +30,7 @@ export default function MindJournal() {
         the whole system.
       </h2>
       <p className={styles.body}>
-        Short mental breaks aren't distractions — they're part of the plan.
+        Short mental breaks aren't distractions. They're part of the plan.
         VelaFit builds mental sharpness into your daily structure.
       </p>
 

@@ -24,12 +24,12 @@ const features = [
   {
     icon: '📊',
     name: 'Weekly Check-ins with Vela',
-    desc: 'Every week Vela reviews your plan against what actually happened — then recalibrates without guilt or pressure. Data-driven, not emotional.',
+    desc: 'Every week Vela reviews your plan against what actually happened, then recalibrates without guilt or pressure. Data-driven, not emotional.',
   },
   {
     icon: '🔄',
     name: 'Auto-Recalibration',
-    desc: "Missed sessions are treated as schedule data — the plan adjusts immediately. Nothing to make up. Nothing to catch up on. Just forward.",
+    desc: "Missed sessions are treated as schedule data. The plan adjusts immediately. Nothing to make up. Nothing to catch up on. Just forward.",
   },
   {
     icon: '🌙',
@@ -39,7 +39,7 @@ const features = [
   {
     icon: '🔬',
     name: 'Science-Backed Learning',
-    desc: 'Short reads from sources like Harvard Health, Mayo Clinic, and Cleveland Clinic — filtered by topic, summarized in plain language. The why behind the plan, minus the rabbit hole.',
+    desc: 'Short reads from sources like Harvard Health, Mayo Clinic, and Cleveland Clinic. Filtered by topic, summarized in plain language. The why behind the plan, minus the rabbit hole.',
   },
 ];
 
@@ -52,7 +52,7 @@ export default function FeaturesGrid() {
           <h2 className={styles.title}>Everything a busy person actually needs.</h2>
         </div>
         <p className={styles.body}>
-          One platform for fitness, mental sharpness, nutrition, and reflection — all structured around the time you actually have.
+          One platform for fitness, mental sharpness, nutrition, and reflection, all structured around the time you actually have.
         </p>
       </div>
 

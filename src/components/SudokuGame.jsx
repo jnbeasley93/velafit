@@ -489,7 +489,7 @@ export default function SudokuGame() {
             {formatTime(seconds)} · {hintsUsed} hint{hintsUsed === 1 ? '' : 's'}
           </p>
           <p className={styles.completeMsg}>
-            Come back tomorrow for a new puzzle. Consistency compounds —
+            Come back tomorrow for a new puzzle. Consistency compounds,
             for your body and your mind.
           </p>
           <button className={styles.btnClose} onClick={() => setCompleted(false)}>

@@ -10,7 +10,7 @@ export function toEquipmentList(value) {
 
 export const SETTING_LABELS = {
   gym: 'Gym',
-  home: 'Home — equipment',
+  home: 'Home (equipment)',
   bodyweight: 'Bodyweight only',
 };
 

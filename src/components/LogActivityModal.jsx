@@ -356,7 +356,7 @@ export default function LogActivityModal({ open, onClose, prefill }) {
 
           {saveError && (
             <p className={styles.errorMsg}>
-              Couldn&apos;t save — check your connection and try again. Your
+              Couldn&apos;t save. Check your connection and try again. Your
               entry is still here.
             </p>
           )}

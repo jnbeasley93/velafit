@@ -120,12 +120,12 @@ const AVOID_CATEGORIES = [
   {
     title: 'Refined carbs',
     examples: 'White bread, pastries, sugary cereals',
-    why: 'Spike blood sugar fast and crash it just as quickly — leaving you hungry, tired, and reaching for more.',
+    why: 'Spike blood sugar fast and crash it just as quickly, leaving you hungry, tired, and reaching for more.',
   },
   {
     title: 'Hidden sugar foods',
     examples: 'Flavored yogurts, granola bars, "low fat" products',
-    why: 'Marketed as healthy but often contain as much added sugar as candy. Read labels — sugar hides under dozens of names.',
+    why: 'Marketed as healthy but often contain as much added sugar as candy. Read labels: sugar hides under dozens of names.',
   },
   {
     title: 'Trans fats',
@@ -139,12 +139,12 @@ const HABITS = [
   'Drink water before every meal (helps portion control)',
   'Prep meals on Sunday for the week',
   'Never shop hungry',
-  "Read ingredient labels — if you can't pronounce it, think twice",
+  "Read ingredient labels: if you can't pronounce it, think twice",
   'Eat vegetables first at every meal',
   "Don't drink your calories",
-  'Aim for 80/20 — 80% whole foods, 20% flexibility',
+  'Aim for 80/20: 80% whole foods, 20% flexibility',
   'Eat slowly and without screens',
-  'Sleep 7 – 9 hours — poor sleep increases hunger hormones',
+  'Sleep 7 – 9 hours: poor sleep increases hunger hormones',
 ];
 
 function formatDate(iso) {
@@ -161,7 +161,7 @@ function GroceryTab() {
     <div className={styles.tabBody}>
       <p className={styles.tabIntro}>
         A starter list of whole foods to build meals around. Pick what you'll
-        actually eat — the goal is consistency, not perfection.
+        actually eat. The goal is consistency, not perfection.
       </p>
       <div className={styles.groceryGrid}>
         {GROCERY_CATEGORIES.map((cat) => (
@@ -241,7 +241,7 @@ function AvoidTab() {
   return (
     <div className={styles.tabBody}>
       <p className={styles.tabIntro}>
-        Not banned — but worth being honest about. These foods work against
+        Not banned, but worth being honest about. These foods work against
         the goals most people are training for.
       </p>
       <div className={styles.avoidList}>
@@ -305,7 +305,7 @@ function UpdatesTab() {
     return (
       <div className={styles.tabBody}>
         <p className={styles.empty}>
-          Check back soon — nutrition tips and updates coming regularly.
+          Check back soon: nutrition tips and updates coming regularly.
         </p>
       </div>
     );

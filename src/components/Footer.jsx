@@ -25,8 +25,8 @@ export default function Footer({ onFeedback }) {
             Contact / Feedback
           </a>
         </li>
-        <li><a href="#">Privacy</a></li>
-        <li><a href="#">Terms</a></li>
+        <li><Link to="/privacy">Privacy</Link></li>
+        <li><Link to="/terms">Terms</Link></li>
       </ul>
       <div className={styles.copy}>&copy; 2025 VelaFit. All rights reserved.</div>
     </footer>

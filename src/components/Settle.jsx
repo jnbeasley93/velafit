@@ -73,7 +73,7 @@ function GratitudeSection() {
       <div className={styles.velaPrompt}>
         <div className={styles.velaAvatar}>🐸</div>
         <p className={styles.velaText}>
-          What's one thing — big or small — that you're grateful for today?
+          What's one thing, big or small, that you're grateful for today?
         </p>
       </div>
 
@@ -315,7 +315,7 @@ function BreatheSection({ onLaunch }) {
           <span className={styles.modeEmoji}>🫁</span>
           <p className={styles.modeTitle}>Box Breathing</p>
           <p className={styles.modeDesc}>
-            Inhale · Hold · Exhale · Hold — 4 counts each. The classic stress
+            Inhale · Hold · Exhale · Hold: 4 counts each. The classic stress
             reset.
           </p>
         </button>

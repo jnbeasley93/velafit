@@ -1,0 +1,110 @@
+/* Follows About.module.css — same page skeleton, leaner hero. */
+
+.page {
+  min-height: 100vh;
+  background: var(--warm-white);
+  padding-bottom: 4rem;
+}
+
+.hero {
+  background: var(--green-deep);
+  color: var(--cream);
+  padding: 5.5rem 1.5rem 2.5rem;
+  text-align: center;
+}
+
+.heroTitle {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  color: var(--cream);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.01em;
+}
+
+.effective {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(245, 240, 232, 0.7);
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--stone);
+  text-decoration: none;
+  margin-bottom: 2.5rem;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: var(--green-deep);
+}
+
+.section {
+  padding: 1rem 0 1.5rem;
+}
+
+.sectionTitle {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.55rem;
+  color: var(--green-deep);
+  margin-bottom: 1.2rem;
+  line-height: 1.2;
+}
+
+.body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--charcoal);
+  font-weight: 300;
+  margin-bottom: 1.1rem;
+}
+
+.body a,
+.list a {
+  color: var(--green-accent);
+  font-weight: 500;
+}
+
+.list {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--charcoal);
+  font-weight: 300;
+  margin: 0 0 1.1rem;
+  padding-left: 1.3rem;
+}
+
+.list li {
+  margin-bottom: 0.7rem;
+}
+
+.list strong {
+  font-weight: 600;
+  color: var(--green-deep);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid rgba(74, 140, 92, 0.18);
+  margin: 1.6rem 0;
+}
+
+@media (max-width: 600px) {
+  .heroTitle { font-size: 1.85rem; }
+  .sectionTitle { font-size: 1.35rem; }
+}

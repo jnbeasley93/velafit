@@ -1,6 +1,6 @@
 // VelaFit build April 13
-import { useState, useCallback } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useCallback, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
@@ -30,6 +30,7 @@ import EditScheduleModal from './components/EditScheduleModal';
 import InstallPrompt from './components/InstallPrompt';
 import FeedbackModal from './components/FeedbackModal';
 import About, { AboutSections } from './components/About';
+import { Privacy, Terms } from './components/Legal';
 import Nutrition from './components/Nutrition';
 import Research from './components/Research';
 import Learn from './components/Learn';
@@ -37,6 +38,19 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { buildSession } from './lib/buildSession';
 import { equipmentForSetting } from './lib/daySettings';
 import './App.css';
+
+// Client-side navigation doesn't scroll to URL hashes on its own, so direct
+// links like /#pricing (and the /pricing redirect) need this: once the route
+// has rendered, scroll to the section the hash names, if it exists.
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView();
+  }, [pathname, hash]);
+  return null;
+}
 
 function getTodayName() {
   return new Date()
@@ -160,6 +174,7 @@ function AppInner() {
 
   return (
     <BrowserRouter>
+      <ScrollToHash />
       <Navbar
         onGetStarted={handleGetStarted}
         onLogin={handleLogin}
@@ -229,6 +244,14 @@ function AppInner() {
           element={user ? <JournalHistory /> : <Navigate to="/" replace />}
         />
         <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        {/* Direct /pricing links land on the homepage pricing section; the
+            logged-in variant of the marketing page lives at /home. */}
+        <Route
+          path="/pricing"
+          element={<Navigate to={user ? '/home#pricing' : '/#pricing'} replace />}
+        />
         <Route
           path="/nutrition"
           element={user ? <Nutrition /> : <Navigate to="/" replace />}

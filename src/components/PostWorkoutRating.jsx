@@ -6,7 +6,7 @@ import { sendTag } from '../lib/oneSignal';
 import styles from './PostWorkoutRating.module.css';
 
 const INTENSITY_OPTIONS = ['Too easy', 'Just right', 'Too hard'];
-const COMPLETION_OPTIONS = ['Yes', 'Mostly', 'No — ran out of time'];
+const COMPLETION_OPTIONS = ['Yes', 'Mostly', 'No, ran out of time'];
 const FEELING_OPTIONS = ['Great', 'Good', 'Tired', 'Drained'];
 
 export default function PostWorkoutRating({ open, onClose, onSaved, sessionLength, isImpromptu, exercisesCompleted, exerciseObjects, sessionId, journalEntry }) {
@@ -209,7 +209,7 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
           <div className={styles.successState}>
             <div className={styles.successEmoji}>🐸</div>
             <p className={styles.successText}>
-              Session logged. Showing up is the whole game — and you just did.
+              Session logged. Showing up is the whole game, and you just did.
             </p>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
       <div className={styles.modal}>
         <div className={styles.header}>
           <h2>How did it go?</h2>
-          <p>Quick check-in — this helps Vela adjust your plan.</p>
+          <p>Quick check-in. This helps Vela adjust your plan.</p>
         </div>
 
         <div className={styles.body}>
@@ -412,7 +412,7 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
           {extrasOpen && (
             <div className={styles.extrasBody}>
               <p className={styles.extrasSubtext}>
-                Any exercises you did on your own — log them here and we’ll factor them in.
+                Any exercises you did on your own: log them here and we’ll factor them in.
               </p>
               <div className={styles.extrasList}>
                 {extraExercises.map((ex, i) => (

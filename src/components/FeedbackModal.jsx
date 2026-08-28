@@ -58,7 +58,7 @@ export default function FeedbackModal({ open, onClose }) {
           <div className={styles.successState}>
             <div className={styles.successEmoji}>🐸</div>
             <p className={styles.successText}>
-              Got it. I read every one of these — and I&apos;m a frog, so I
+              Got it. I read every one of these, and I&apos;m a frog, so I
               have the time.
             </p>
           </div>
@@ -76,7 +76,7 @@ export default function FeedbackModal({ open, onClose }) {
         <div className={styles.header}>
           <h2>Tell me anything.</h2>
           <p className={styles.velaLine}>
-            A bug, an idea, a gripe, a frog compliment — it all helps.
+            A bug, an idea, a gripe, a frog compliment. It all helps.
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export default function FeedbackModal({ open, onClose }) {
           {!user && (
             <>
               <label className={styles.label}>
-                Email — if you&apos;d like a reply (optional)
+                Email, if you&apos;d like a reply (optional)
               </label>
               <input
                 type="email"
@@ -106,7 +106,7 @@ export default function FeedbackModal({ open, onClose }) {
 
           {saveError && (
             <p className={styles.errorMsg}>
-              Couldn&apos;t send — check your connection and try again. Your
+              Couldn&apos;t send. Check your connection and try again. Your
               message is still here.
             </p>
           )}
