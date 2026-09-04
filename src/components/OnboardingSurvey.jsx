@@ -27,9 +27,11 @@ export const TIME_TO_LABEL = Object.fromEntries(
   Object.entries(NOTIFICATION_TIME_MAP).map(([label, time]) => [time, label]),
 );
 
-// Optional get-to-know-you questions. These are NOT part of signup onboarding —
-// nothing in plan/session generation reads them today — so they live in
-// Settings ("About You") where users can fill them in later.
+export const DIETARY_OPTIONS = ['No restrictions', 'Vegetarian', 'Vegan'];
+
+// Optional get-to-know-you questions, editable in Settings ("About You").
+// dietary_preference is the exception: it also appears on the onboarding
+// equipment step and drives the Nutrition page's suggestion filtering.
 export const OPTIONAL_PROFILE_QUESTIONS = [
   {
     key: 'age_range',
@@ -59,7 +61,7 @@ export const OPTIONAL_PROFILE_QUESTIONS = [
   {
     key: 'dietary_preference',
     label: 'Dietary Preference',
-    options: ['No restrictions', 'Vegetarian'],
+    options: DIETARY_OPTIONS,
   },
 ];
 
@@ -171,6 +173,8 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
     setAnswers({
       equipment: toEquipmentList(fitnessProfile?.equipment),
       mind_games: toEquipmentList(fitnessProfile?.mind_games),
+      dietary_preference:
+        fitnessProfile?.dietary_preference || DIETARY_OPTIONS[0],
     });
     setSelectedDays([getTodayName()]);
     setDayTimes({});
@@ -284,6 +288,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
         ...(fitnessProfile || {}),
         equipment: answers.equipment,
         mind_games: answers.mind_games,
+        dietary_preference: answers.dietary_preference || DIETARY_OPTIONS[0],
       };
 
       if (variant === 'profile') {
@@ -425,21 +430,44 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
 
         <div className={styles.body}>
           {current.type === 'multi' && (
-            <div className={styles.chipGrid}>
-              {current.options.map((opt) => (
-                <button
-                  key={opt}
-                  className={
-                    (answers[current.key] || []).includes(opt)
-                      ? styles.chipSelected
-                      : styles.chip
-                  }
-                  onClick={() => handleMultiToggle(opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
+            <>
+              <div className={styles.chipGrid}>
+                {current.options.map((opt) => (
+                  <button
+                    key={opt}
+                    className={
+                      (answers[current.key] || []).includes(opt)
+                        ? styles.chipSelected
+                        : styles.chip
+                    }
+                    onClick={() => handleMultiToggle(opt)}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+              {current.key === 'equipment' && (
+                <>
+                  <p className={styles.fieldCaption}>Dietary preference</p>
+                  <select
+                    className={styles.timeSelect}
+                    value={answers.dietary_preference || DIETARY_OPTIONS[0]}
+                    onChange={(e) =>
+                      setAnswers((prev) => ({
+                        ...prev,
+                        dietary_preference: e.target.value,
+                      }))
+                    }
+                  >
+                    {DIETARY_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+            </>
           )}
 
           {current.type === 'days' && (

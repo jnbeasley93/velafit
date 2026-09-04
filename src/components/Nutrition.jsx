@@ -24,6 +24,20 @@ const NON_VEGETARIAN_ITEMS = new Set([
   'Tuna (canned)',
 ]);
 
+// Vegan additionally excludes egg and dairy items.
+const NON_VEGAN_ITEMS = new Set([
+  ...NON_VEGETARIAN_ITEMS,
+  'Eggs',
+  'Greek yogurt',
+  'Cottage cheese',
+]);
+
+function excludedItemsFor(dietaryPreference) {
+  if (dietaryPreference === 'Vegan') return NON_VEGAN_ITEMS;
+  if (dietaryPreference === 'Vegetarian') return NON_VEGETARIAN_ITEMS;
+  return null;
+}
+
 const GROCERY_CATEGORIES = [
   {
     title: 'Proteins',
@@ -178,11 +192,11 @@ function formatDate(iso) {
   });
 }
 
-function GroceryTab({ vegetarian }) {
-  const categories = vegetarian
+function GroceryTab({ excluded }) {
+  const categories = excluded
     ? GROCERY_CATEGORIES.map((cat) => ({
         ...cat,
-        items: cat.items.filter((item) => !NON_VEGETARIAN_ITEMS.has(item)),
+        items: cat.items.filter((item) => !excluded.has(item)),
       }))
     : GROCERY_CATEGORIES;
 
@@ -211,9 +225,9 @@ function GroceryTab({ vegetarian }) {
   );
 }
 
-function ProteinTab({ vegetarian }) {
-  const sources = vegetarian
-    ? PROTEIN_SOURCES.filter((row) => !NON_VEGETARIAN_ITEMS.has(row.source))
+function ProteinTab({ excluded }) {
+  const sources = excluded
+    ? PROTEIN_SOURCES.filter((row) => !excluded.has(row.source))
     : PROTEIN_SOURCES;
 
   return (
@@ -367,7 +381,7 @@ function UpdatesTab() {
 export default function Nutrition({ embedded = false }) {
   const [activeTab, setActiveTab] = useState('grocery');
   const { fitnessProfile } = useAuth();
-  const vegetarian = fitnessProfile?.dietary_preference === 'Vegetarian';
+  const excluded = excludedItemsFor(fitnessProfile?.dietary_preference);
 
   const body = (
     <>
@@ -399,8 +413,8 @@ export default function Nutrition({ embedded = false }) {
         ))}
       </div>
 
-      {activeTab === 'grocery' && <GroceryTab vegetarian={vegetarian} />}
-      {activeTab === 'protein' && <ProteinTab vegetarian={vegetarian} />}
+      {activeTab === 'grocery' && <GroceryTab excluded={excluded} />}
+      {activeTab === 'protein' && <ProteinTab excluded={excluded} />}
       {activeTab === 'avoid' && <AvoidTab />}
       {activeTab === 'habits' && <HabitsTab />}
       {activeTab === 'updates' && <UpdatesTab />}
