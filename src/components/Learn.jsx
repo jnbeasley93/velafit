@@ -18,7 +18,7 @@ export default function Learn() {
         <Link to="/dashboard" className={styles.backLink}>
           ← Back to dashboard
         </Link>
-        <h1 className={styles.title}>Learn</h1>
+        <h1 className={styles.title}>Food &amp; Research</h1>
         <p className={styles.subtitle}>
           Practical guides and curated research, in one place.
         </p>

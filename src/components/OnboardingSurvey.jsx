@@ -56,6 +56,11 @@ export const OPTIONAL_PROFILE_QUESTIONS = [
     label: 'Exercise Frequency',
     options: ['Never', '1–2x per week', '3–4x per week', '5+ per week'],
   },
+  {
+    key: 'dietary_preference',
+    label: 'Dietary Preference',
+    options: ['No restrictions', 'Vegetarian'],
+  },
 ];
 
 const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

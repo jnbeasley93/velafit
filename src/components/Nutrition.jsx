@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 import styles from './Nutrition.module.css';
 
 const TABS = [
@@ -10,6 +11,18 @@ const TABS = [
   { key: 'habits', label: 'Habits' },
   { key: 'updates', label: 'Updates' },
 ];
+
+// Items hidden from every suggestion list when the user's dietary
+// preference (profiles.fitness_profile.dietary_preference) is Vegetarian.
+const NON_VEGETARIAN_ITEMS = new Set([
+  'Chicken breast',
+  'Turkey',
+  'Salmon',
+  'Tuna',
+  'Lean ground beef',
+  'Shrimp',
+  'Tuna (canned)',
+]);
 
 const GROCERY_CATEGORIES = [
   {
@@ -26,6 +39,9 @@ const GROCERY_CATEGORIES = [
       'Lean ground beef',
       'Shrimp',
       'Edamame',
+      'Tofu',
+      'Tempeh',
+      'Seitan',
     ],
   },
   {
@@ -104,6 +120,12 @@ const PROTEIN_SOURCES = [
   { source: 'Black beans', serving: '1 cup', grams: '15 g' },
   { source: 'Lentils', serving: '1 cup', grams: '18 g' },
   { source: 'Almonds', serving: '1 oz', grams: '6 g' },
+  { source: 'Tofu (firm)', serving: '4 oz', grams: '12 g' },
+  { source: 'Tempeh', serving: '4 oz', grams: '21 g' },
+  { source: 'Seitan', serving: '3 oz', grams: '21 g' },
+  { source: 'Edamame', serving: '1 cup', grams: '17 g' },
+  { source: 'Chickpeas', serving: '1 cup', grams: '15 g' },
+  { source: 'Quinoa (cooked)', serving: '1 cup', grams: '8 g' },
 ];
 
 const AVOID_CATEGORIES = [
@@ -156,7 +178,14 @@ function formatDate(iso) {
   });
 }
 
-function GroceryTab() {
+function GroceryTab({ vegetarian }) {
+  const categories = vegetarian
+    ? GROCERY_CATEGORIES.map((cat) => ({
+        ...cat,
+        items: cat.items.filter((item) => !NON_VEGETARIAN_ITEMS.has(item)),
+      }))
+    : GROCERY_CATEGORIES;
+
   return (
     <div className={styles.tabBody}>
       <p className={styles.tabIntro}>
@@ -164,7 +193,7 @@ function GroceryTab() {
         actually eat. The goal is consistency, not perfection.
       </p>
       <div className={styles.groceryGrid}>
-        {GROCERY_CATEGORIES.map((cat) => (
+        {categories.map((cat) => (
           <div
             key={cat.title}
             className={`${styles.groceryCard} ${styles[`accent_${cat.accent}`]}`}
@@ -182,7 +211,11 @@ function GroceryTab() {
   );
 }
 
-function ProteinTab() {
+function ProteinTab({ vegetarian }) {
+  const sources = vegetarian
+    ? PROTEIN_SOURCES.filter((row) => !NON_VEGETARIAN_ITEMS.has(row.source))
+    : PROTEIN_SOURCES;
+
   return (
     <div className={styles.tabBody}>
       <h2 className={styles.h2}>How much protein do you need?</h2>
@@ -219,7 +252,7 @@ function ProteinTab() {
           </tr>
         </thead>
         <tbody>
-          {PROTEIN_SOURCES.map((row) => (
+          {sources.map((row) => (
             <tr key={row.source}>
               <td>{row.source}</td>
               <td>{row.serving}</td>
@@ -333,6 +366,8 @@ function UpdatesTab() {
 
 export default function Nutrition({ embedded = false }) {
   const [activeTab, setActiveTab] = useState('grocery');
+  const { fitnessProfile } = useAuth();
+  const vegetarian = fitnessProfile?.dietary_preference === 'Vegetarian';
 
   const body = (
     <>
@@ -364,8 +399,8 @@ export default function Nutrition({ embedded = false }) {
         ))}
       </div>
 
-      {activeTab === 'grocery' && <GroceryTab />}
-      {activeTab === 'protein' && <ProteinTab />}
+      {activeTab === 'grocery' && <GroceryTab vegetarian={vegetarian} />}
+      {activeTab === 'protein' && <ProteinTab vegetarian={vegetarian} />}
       {activeTab === 'avoid' && <AvoidTab />}
       {activeTab === 'habits' && <HabitsTab />}
       {activeTab === 'updates' && <UpdatesTab />}

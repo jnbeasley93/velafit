@@ -54,7 +54,7 @@ export default function Navbar({ onGetStarted, onLogin, onFeedback }) {
           <li><Link to="/sharpen" onClick={closeMenu}>🧩 Sharpen</Link></li>
           <li><Link to="/settle" onClick={closeMenu}>🧘 Settle</Link></li>
           <li><Link to="/journal" onClick={closeMenu}>📓 Journal</Link></li>
-          <li><Link to="/learn" onClick={closeMenu}>📚 Learn</Link></li>
+          <li><Link to="/learn" onClick={closeMenu}>📚 Food &amp; Research</Link></li>
           <li><Link to="/about" onClick={closeMenu}>Our Story</Link></li>
           <li><Link to="/history" onClick={closeMenu}>History</Link></li>
           <li><Link to="/settings" onClick={closeMenu}>Settings</Link></li>
