@@ -26,8 +26,9 @@ export async function getExercisePreferences(userId) {
   return data || [];
 }
 
-// Save or update an exercise preference
-export async function setExercisePreference(userId, exerciseId, exerciseName, status) {
+// Save or update an exercise preference. `reason` (see REMOVE_REASONS) is only
+// meaningful for 'removed'; passing null clears any earlier reason.
+export async function setExercisePreference(userId, exerciseId, exerciseName, status, reason = null) {
   const { error } = await supabase
     .from('exercise_preferences')
     .upsert({
@@ -35,9 +36,20 @@ export async function setExercisePreference(userId, exerciseId, exerciseName, st
       exercise_id: exerciseId,
       exercise_name: exerciseName,
       status,
+      reason,
     }, { onConflict: 'user_id,exercise_id' });
-  return error;
+  return { error };
 }
+
+// One-tap reasons for removing an exercise. Keys match the reason check
+// constraint on exercise_preferences.
+export const REMOVE_REASONS = [
+  { key: 'no_equipment', label: 'No equipment' },
+  { key: 'too_hard', label: 'Too hard' },
+  { key: 'it_hurts', label: 'It hurts' },
+  { key: 'not_home_exercise', label: 'Not a home exercise' },
+  { key: 'dont_like', label: "Don't like it" },
+];
 
 // Analyze recent sessions and return a progression suggestion
 // Returns null if not enough data, otherwise returns suggestion object

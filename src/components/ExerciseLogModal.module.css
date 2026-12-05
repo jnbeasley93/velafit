@@ -191,6 +191,36 @@
   justify-content: center;
 }
 
+.reasonChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.reasonChip {
+  padding: 0.5rem 0.9rem;
+  min-height: 40px;
+  border: 1.5px solid rgba(74, 140, 92, 0.2);
+  border-radius: 999px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--card-bg);
+  color: var(--charcoal);
+}
+
+.reasonChip:hover {
+  border-color: var(--green-mid, #4a8c5c);
+}
+
+.prefError {
+  font-size: 0.78rem;
+  color: #b3402f;
+  margin-top: 0.75rem;
+}
+
 .notDoableBtn {
   padding: 0.5rem 1rem;
   border: 1.5px solid rgba(74, 140, 92, 0.2);

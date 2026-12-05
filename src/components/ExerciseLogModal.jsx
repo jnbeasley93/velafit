@@ -5,6 +5,7 @@ import {
   getExerciseHistory,
   analyzeProgression,
   setExercisePreference,
+  REMOVE_REASONS,
 } from '../lib/progressiveOverload';
 import styles from './ExerciseLogModal.module.css';
 
@@ -34,6 +35,8 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
 
   const [showNotDoable, setShowNotDoable] = useState(false);
   const [buildUpNote, setBuildUpNote] = useState('');
+  const [pickingReason, setPickingReason] = useState(false);
+  const [prefError, setPrefError] = useState('');
 
   const isBodyweightOnly = exercise?.equipment?.length === 1 && exercise.equipment[0] === 'none';
 
@@ -42,6 +45,8 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
     if (!open || !exercise || !userId) return;
     setLoading(true);
     setShowNotDoable(false);
+    setPickingReason(false);
+    setPrefError('');
     setBuildUpNote('');
     (async () => {
       const hist = await getExerciseHistory(userId, exercise.id);
@@ -91,15 +96,26 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
     onClose();
   }, [exercise, userId, sessionId, sets, reps, weight, feel, isBodyweightOnly, onSaved, onClose]);
 
-  const handleRemove = useCallback(async () => {
+  const handleRemove = useCallback(async (reason) => {
     if (!exercise || !userId) return;
-    await setExercisePreference(userId, exercise.id, exercise.name, 'removed');
+    const { error } = await setExercisePreference(userId, exercise.id, exercise.name, 'removed', reason);
+    if (error) {
+      console.error('[ExerciseLogModal] remove failed:', error);
+      setPrefError("Couldn't save that. Tap a reason to try again.");
+      return;
+    }
     onClose();
   }, [exercise, userId, onClose]);
 
   const handleBuildUp = useCallback(async () => {
     if (!exercise || !userId) return;
-    await setExercisePreference(userId, exercise.id, exercise.name, 'build_up');
+    const { error } = await setExercisePreference(userId, exercise.id, exercise.name, 'build_up');
+    if (error) {
+      console.error('[ExerciseLogModal] build-up failed:', error);
+      setPrefError("Couldn't save that. Please try again.");
+      return;
+    }
+    setPrefError('');
     setBuildUpNote("We'll suggest a scaled version next session");
     setTimeout(() => onClose(), 1500);
   }, [exercise, userId, onClose]);
@@ -201,18 +217,38 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
                 </button>
               ) : (
                 <div className={styles.notDoableConfirm}>
-                  <p className={styles.notDoableText}>
-                    Mark this exercise as not doable? We can either remove it from your
-                    program or help you build up to it.
-                  </p>
-                  <div className={styles.notDoableActions}>
-                    <button className={styles.notDoableBtn} onClick={handleRemove}>
-                      Remove it
-                    </button>
-                    <button className={styles.notDoableBtn} onClick={handleBuildUp}>
-                      Build up to it
-                    </button>
-                  </div>
+                  {pickingReason ? (
+                    <>
+                      <p className={styles.notDoableText}>Why are you removing it?</p>
+                      <div className={styles.reasonChips}>
+                        {REMOVE_REASONS.map((r) => (
+                          <button
+                            key={r.key}
+                            className={styles.reasonChip}
+                            onClick={() => handleRemove(r.key)}
+                          >
+                            {r.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className={styles.notDoableText}>
+                        Mark this exercise as not doable? We can either remove it from your
+                        program or help you build up to it.
+                      </p>
+                      <div className={styles.notDoableActions}>
+                        <button className={styles.notDoableBtn} onClick={() => setPickingReason(true)}>
+                          Remove it
+                        </button>
+                        <button className={styles.notDoableBtn} onClick={handleBuildUp}>
+                          Build up to it
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {prefError && <p className={styles.prefError} role="alert">{prefError}</p>}
                 </div>
               )}
             </>
