@@ -2515,9 +2515,11 @@ const EQUIPMENT_MAP = {
  * @param {string}  [category]      - Optional category filter (push, pull, legs, core, cardio, shoulders, arms)
  * @param {number}  [count=5]       - How many exercises to return
  * @param {number}  [intensityLevel=2] - The user's current intensity_level (1-5)
+ * @param {Set<string>} [excludeIds]   - Exercise ids to skip (the user's removed exercises).
+ *   If skipping them would leave nothing to pick, the unfiltered pool is used instead.
  * @returns {Array} A randomly-selected subset of matching exercises
  */
-export function getExercisesForProfile(fitnessProfile, category, count = 5, intensityLevel = 2) {
+export function getExercisesForProfile(fitnessProfile, category, count = 5, intensityLevel = 2, excludeIds = null) {
   // Build the set of equipment tags this user has access to
   const userEquipment = new Set(['none']); // everyone gets bodyweight
   const profileEquipment = fitnessProfile?.equipment || [];
@@ -2533,7 +2535,7 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
   }
 
   // Filter exercises
-  const pool = exercises.filter((ex) => {
+  const matching = exercises.filter((ex) => {
     // Equipment check: the exercise must use only equipment the user has
     const hasEquipment = ex.equipment.every((tag) => userEquipment.has(tag));
     if (!hasEquipment) return false;
@@ -2547,6 +2549,10 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
 
     return true;
   });
+
+  // Drop removed exercises, but never hand back an empty pool because of them.
+  const kept = excludeIds?.size ? matching.filter((ex) => !excludeIds.has(ex.id)) : matching;
+  const pool = kept.length > 0 ? kept : matching;
 
   // Shuffle and return `count` exercises
   const shuffled = [...pool].sort(() => Math.random() - 0.5);

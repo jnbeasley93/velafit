@@ -36,6 +36,7 @@ import Research from './components/Research';
 import Learn from './components/Learn';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { buildSession } from './lib/buildSession';
+import { getExercisePreferences } from './lib/progressiveOverload';
 import { equipmentForSetting } from './lib/daySettings';
 import './App.css';
 
@@ -145,7 +146,7 @@ function AppInner() {
     setLogActivityOpen(true);
   }, []);
 
-  const handleStartSession = useCallback((mins, { impromptu = false, bodyweightOnly = false, daySetting = null } = {}) => {
+  const handleStartSession = useCallback(async (mins, { impromptu = false, bodyweightOnly = false, daySetting = null } = {}) => {
     console.log('[App] handleStartSession:', { mins, impromptu, bodyweightOnly, daySetting });
     const noMindGames = fitnessProfile?.mind_games?.includes('No mind games') ?? false;
     const intensity = profile?.intensity_level ?? 2;
@@ -159,12 +160,15 @@ function AppInner() {
     const fp = setting
       ? { ...fitnessProfile, equipment: equipmentForSetting(fitnessProfile?.equipment, setting) }
       : fitnessProfile;
-    const session = buildSession(fp, mins, noMindGames, intensity);
+    // Removed exercises are skipped; a failed load just means an unfiltered session.
+    const prefs = user ? await getExercisePreferences(user.id) : [];
+    const removedIds = new Set(prefs.filter((p) => p.status === 'removed').map((p) => p.exercise_id));
+    const session = buildSession(fp, mins, noMindGames, intensity, removedIds);
     setSessionMins(mins);
     setSessionIsImpromptu(impromptu);
     setSessionData(session);
     setSessionOpen(true);
-  }, [fitnessProfile, profile, userPlan]);
+  }, [fitnessProfile, profile, userPlan, user]);
 
   const handleQuickStart = useCallback(({ minutes, bodyweightOnly }) => {
     console.log('[App] handleQuickStart:', { minutes, bodyweightOnly });

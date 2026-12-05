@@ -15,10 +15,14 @@ export async function getExerciseHistory(userId, exerciseId, limit = 5) {
 
 // Get all exercise preferences for a user (removed/build_up exercises)
 export async function getExercisePreferences(userId) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('exercise_preferences')
     .select('*')
     .eq('user_id', userId);
+  if (error) {
+    console.error('[progressiveOverload] load preferences failed:', error);
+    return [];
+  }
   return data || [];
 }
 

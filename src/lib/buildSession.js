@@ -43,19 +43,22 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
  * @param {number} sessionMins    - Total session length in minutes
  * @param {boolean} noMindGames   - Whether user opted out of mind games
  * @param {number} [intensityLevel=2] - User's current intensity level (1-5)
+ * @param {Set<string>} [removedIds]   - Exercise ids the user marked removed; skipped unless nothing else fits
  * @returns {{ warmup: Array, main: Array, cooldown: Array, breakdown: Object }}
  */
-export function buildSession(fitnessProfile, sessionMins, noMindGames, intensityLevel = 2) {
+export function buildSession(fitnessProfile, sessionMins, noMindGames, intensityLevel = 2, removedIds = null) {
+  const pick = (category, count, level = intensityLevel) =>
+    getExercisesForProfile(fitnessProfile, category, count, level, removedIds);
   const breakdown = getTimeBreakdown(sessionMins, noMindGames);
   const workoutMins = breakdown.workout;
 
   // ── Warmup (5 min max, 2-3 exercises) ──
   // Always: 1 light cardio + 1-2 mobility/core
-  const warmupCardio = getExercisesForProfile(fitnessProfile, 'cardio', 1, intensityLevel);
-  const warmupMobility = getExercisesForProfile(fitnessProfile, 'core', 1, intensityLevel);
+  const warmupCardio = pick('cardio', 1);
+  const warmupMobility = pick('core', 1);
   // For 30+ min sessions, add one more warm-up
   const extraWarmup = workoutMins >= 25
-    ? getExercisesForProfile(fitnessProfile, 'legs', 1, Math.min(intensityLevel, 2))
+    ? pick('legs', 1, Math.min(intensityLevel, 2))
     : [];
   const warmup = [...warmupCardio, ...warmupMobility, ...extraWarmup];
 
@@ -63,7 +66,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   const warmupTime = 5;
 
   // ── Cooldown (always 2 stretches — use core/legs at low difficulty) ──
-  const cooldownPool = getExercisesForProfile(fitnessProfile, 'core', 2, 2);
+  const cooldownPool = pick('core', 2, 2);
   const cooldown = cooldownPool.slice(0, 2);
   const cooldownTime = 3;
 
@@ -82,7 +85,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
 
   while (remainingMins > 0 && catIndex < 20) {
     const category = categories[catIndex % categories.length];
-    const candidates = getExercisesForProfile(fitnessProfile, category, 5, intensityLevel)
+    const candidates = pick(category, 5)
       .filter((e) => !usedIds.has(e.id));
 
     if (candidates.length > 0) {
