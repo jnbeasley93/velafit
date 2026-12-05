@@ -177,7 +177,7 @@ export const exercises = [
     id: 'inverted-row',
     name: 'Inverted Row',
     category: 'pull',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x6', 2: '3x8', 3: '3x10', 4: '4x10', 5: '4x12' },
@@ -209,7 +209,7 @@ export const exercises = [
     id: 'bodyweight-row',
     name: 'Bodyweight Row (Door Frame)',
     category: 'pull',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 1,
     isElite: false,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x12', 5: '4x15' },
@@ -404,7 +404,7 @@ export const exercises = [
     id: 'step-up',
     name: 'Step-Up',
     category: 'legs',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x6/side', 2: '3x8/side', 3: '3x10/side', 4: '4x10/side', 5: '4x12/side' },
@@ -420,7 +420,7 @@ export const exercises = [
     id: 'box-jump',
     name: 'Box Jump',
     category: 'legs',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x4', 2: '3x5', 3: '3x6', 4: '4x6', 5: '4x8' },
@@ -868,6 +868,7 @@ export const exercises = [
     id: 'goblet-squat-db',
     name: 'Dumbbell Goblet Squat',
     category: 'legs',
+    variantGroup: 'goblet-squat',
     equipment: ['dumbbells'],
     difficulty: 2,
     isElite: false,
@@ -905,7 +906,7 @@ export const exercises = [
     isElite: false,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x10', 5: '4x12' },
     restSeconds: 75,
-    setup: 'Lie on a bench with dumbbells at chest level, palms forward, feet flat on floor.',
+    setup: 'Lie on a bench with dumbbells at chest level, palms forward, feet flat on floor. No bench? Lie on the floor for a floor press: your upper arms rest on the ground at the bottom of each rep.',
     movement: 'Press dumbbells up until arms are locked. Lower to chest with control.',
     cues: ['Shoulder blades pinched', 'Slight arch', 'Controlled negative', 'Full lockout'],
     mistakes: ['Shoulders rolling forward', 'Bouncing at bottom', 'Uneven pressing'],
@@ -1028,6 +1029,7 @@ export const exercises = [
     id: 'farmer-carry-db',
     name: 'Farmer\'s Carry (Dumbbell)',
     category: 'core',
+    variantGroup: 'farmer-carry',
     equipment: ['dumbbells'],
     difficulty: 2,
     isElite: false,
@@ -1081,7 +1083,7 @@ export const exercises = [
     isElite: false,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x10', 5: '4x12' },
     restSeconds: 75,
-    setup: 'Bench set to 30-45°. Dumbbells at chest, palms forward.',
+    setup: 'Bench set to 30-45°. Dumbbells at chest, palms forward. No bench? Do it as a floor press: lie on the floor and press from there. You lose the incline angle but keep the chest work.',
     movement: 'Press dumbbells up and slightly together. Lower to upper chest with control.',
     cues: ['Shoulder blades pinched', 'Press up and in', 'Controlled negative', 'Upper chest emphasis'],
     mistakes: ['Bench too steep (becomes shoulder press)', 'Bouncing at bottom', 'Shoulders rolling forward'],
@@ -1111,6 +1113,7 @@ export const exercises = [
     id: 'kb-goblet-squat',
     name: 'Kettlebell Goblet Squat',
     category: 'legs',
+    variantGroup: 'goblet-squat',
     equipment: ['kettlebells'],
     difficulty: 2,
     isElite: false,
@@ -1175,6 +1178,7 @@ export const exercises = [
     id: 'kb-windmill',
     name: 'Kettlebell Windmill',
     category: 'core',
+    variantGroup: 'windmill',
     equipment: ['kettlebells'],
     difficulty: 3,
     isElite: false,
@@ -1502,6 +1506,7 @@ export const exercises = [
     id: 'windmill-gym',
     name: 'Windmill (Kettlebell)',
     category: 'core',
+    variantGroup: 'windmill',
     equipment: ['kettlebells', 'gym'],
     difficulty: 3,
     isElite: false,
@@ -1518,6 +1523,7 @@ export const exercises = [
     id: 'farmer-carry-gym',
     name: 'Farmer\'s Carry',
     category: 'core',
+    variantGroup: 'farmer-carry',
     equipment: ['gym'],
     difficulty: 2,
     isElite: true,
@@ -1799,7 +1805,7 @@ export const exercises = [
     isElite: false,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x10', 5: '4x12' },
     restSeconds: 60,
-    setup: 'Lie across a bench (upper back supported), hips slightly dropped. Hold one dumbbell overhead with both hands.',
+    setup: 'Lie across a bench (upper back supported), hips slightly dropped. Hold one dumbbell overhead with both hands. No bench? Lie on the floor with knees bent and lower the weight only as far as your upper arms stay in line with your ears.',
     movement: 'Lower the dumbbell behind your head in an arc until you feel a stretch in lats and chest. Pull back over chest.',
     cues: ['Slight bend in elbows', 'Feel the stretch', 'Core tight', 'Controlled arc'],
     mistakes: ['Going too heavy', 'Bending elbows too much (becomes a skull crusher)', 'Arching excessively'],
@@ -1847,7 +1853,7 @@ export const exercises = [
     isElite: false,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x10', 5: '4x12' },
     restSeconds: 60,
-    setup: 'Lie on bench, dumbbells pressed above chest, palms facing each other.',
+    setup: 'Lie on bench, dumbbells pressed above chest, palms facing each other. No bench? Lie on the floor; your upper arms touch down at the bottom, which keeps the stretch shoulder-safe.',
     movement: 'Open arms wide, lowering dumbbells in an arc until you feel a chest stretch. Squeeze back together.',
     cues: ['Slight elbow bend throughout', 'Feel the stretch', 'Squeeze at top', 'Controlled arc'],
     mistakes: ['Straight arms (elbow strain)', 'Going too heavy', 'Turning it into a press'],
@@ -2320,7 +2326,7 @@ export const exercises = [
     isElite: false,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x10', 5: '4x12' },
     restSeconds: 60,
-    setup: 'Lie face down on an incline bench (30-45°). Dumbbells hanging at arm\'s length.',
+    setup: 'Lie face down on an incline bench (30-45°). Dumbbells hanging at arm\'s length. No bench? Lie face down on the floor with the dumbbells beside you and row them up, lifting your chest slightly off the ground.',
     movement: 'Row both dumbbells to hips, squeezing shoulder blades together. Lower with control.',
     cues: ['Chest stays on bench', 'No momentum possible', 'Squeeze at top', 'Full stretch at bottom'],
     mistakes: ['Lifting chest off bench', 'Shrugging', 'Partial range'],
@@ -2507,6 +2513,20 @@ const EQUIPMENT_MAP = {
   'Commercial gym access': ['none', 'bands', 'dumbbells', 'kettlebells', 'pull-up-bar', 'barbell', 'gym'],
 };
 
+// Tags no inventory label names directly. Exercises tagged 'household' are
+// bodyweight moves that need an everyday object (a step, a table, a door
+// frame). Any non-bodyweight inventory implies a home to find one in; the
+// bodyweight-only setting grants nothing, so they stay out of it.
+const IMPLIED_TAGS = ['household'];
+
+/**
+ * Overlapping exercises share a `variantGroup`; sessions serve one per group.
+ * Every id stays in the library so logged workouts and preferences resolve.
+ */
+export function variantKey(ex) {
+  return ex.variantGroup ?? ex.id;
+}
+
 /**
  * Returns `count` random exercises matching the user's equipment and
  * intensity level, optionally filtered by category.
@@ -2531,6 +2551,9 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
       for (const tag of mapped) {
         userEquipment.add(tag);
       }
+      if (label !== 'None — bodyweight only') {
+        for (const tag of IMPLIED_TAGS) userEquipment.add(tag);
+      }
     }
   }
 
@@ -2552,7 +2575,17 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
 
   // Drop removed exercises, but never hand back an empty pool because of them.
   const kept = excludeIds?.size ? matching.filter((ex) => !excludeIds.has(ex.id)) : matching;
-  const pool = kept.length > 0 ? kept : matching;
+  const candidates = kept.length > 0 ? kept : matching;
+
+  // One exercise per variant group: the first eligible in library order, so a
+  // user who qualifies for several versions sees a single one.
+  const seenGroups = new Set();
+  const pool = candidates.filter((ex) => {
+    const key = variantKey(ex);
+    if (seenGroups.has(key)) return false;
+    seenGroups.add(key);
+    return true;
+  });
 
   // Shuffle and return `count` exercises
   const shuffled = [...pool].sort(() => Math.random() - 0.5);

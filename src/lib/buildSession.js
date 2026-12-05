@@ -1,4 +1,4 @@
-import { getExercisesForProfile } from '../data/workouts';
+import { getExercisesForProfile, variantKey } from '../data/workouts';
 
 /**
  * Time breakdown: given total session minutes and mind-game preference,
@@ -76,9 +76,11 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   // Distribute across categories for balance (push, pull, legs, shoulders/arms)
   const categories = ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'shoulders', 'arms', 'core'];
   const mainExercises = [];
+  // Tracked by variant group so overlapping versions of one movement
+  // (e.g. the two windmills) never both land in a session.
   let usedIds = new Set([
-    ...warmup.map((e) => e.id),
-    ...cooldown.map((e) => e.id),
+    ...warmup.map(variantKey),
+    ...cooldown.map(variantKey),
   ]);
   let remainingMins = mainMins;
   let catIndex = 0;
@@ -86,7 +88,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   while (remainingMins > 0 && catIndex < 20) {
     const category = categories[catIndex % categories.length];
     const candidates = pick(category, 5)
-      .filter((e) => !usedIds.has(e.id));
+      .filter((e) => !usedIds.has(variantKey(e)));
 
     if (candidates.length > 0) {
       const ex = candidates[0];
@@ -97,7 +99,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
         continue;
       }
       mainExercises.push(ex);
-      usedIds.add(ex.id);
+      usedIds.add(variantKey(ex));
       remainingMins -= exTime;
     }
     catIndex++;

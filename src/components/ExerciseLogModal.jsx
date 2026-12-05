@@ -38,7 +38,8 @@ export default function ExerciseLogModal({ open, onClose, exercise, userId, sess
   const [pickingReason, setPickingReason] = useState(false);
   const [prefError, setPrefError] = useState('');
 
-  const isBodyweightOnly = exercise?.equipment?.length === 1 && exercise.equipment[0] === 'none';
+  // 'household' (a step, a table) is still bodyweight work: no weight to log.
+  const isBodyweightOnly = exercise?.equipment?.every((t) => t === 'none' || t === 'household') ?? false;
 
   // Fetch history when modal opens
   useEffect(() => {
