@@ -29,6 +29,7 @@ import LogActivityModal from './components/LogActivityModal';
 import EditScheduleModal from './components/EditScheduleModal';
 import InstallPrompt from './components/InstallPrompt';
 import FeedbackModal from './components/FeedbackModal';
+import UpdateBanner from './components/UpdateBanner';
 import About, { AboutSections } from './components/About';
 import { Privacy, Terms } from './components/Legal';
 import Nutrition from './components/Nutrition';
@@ -287,6 +288,7 @@ function AppInner() {
           }
         />
       </Routes>
+      <UpdateBanner blocked={sessionOpen || ratingOpen} />
       {user && (
         <QuickSessionFAB onClick={() => setQuickSessionOpen(true)} />
       )}
