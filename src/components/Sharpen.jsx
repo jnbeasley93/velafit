@@ -5,7 +5,6 @@ import SudokuGame from './SudokuGame';
 import WordPuzzleGame from './WordPuzzleGame';
 import MemoryGame from './MemoryGame';
 import LogicPuzzleGame from './LogicPuzzleGame';
-import CrosswordGame from './CrosswordGame';
 import styles from './Settle.module.css';
 
 const GAMES = [
@@ -13,7 +12,6 @@ const GAMES = [
   { id: 'words', label: 'Words', Component: WordPuzzleGame },
   { id: 'memory', label: 'Memory', Component: MemoryGame },
   { id: 'logic', label: 'Logic', Component: LogicPuzzleGame },
-  { id: 'crossword', label: 'Crossword', Component: CrosswordGame },
 ];
 
 function computeMindStreak(logs) {
@@ -37,9 +35,12 @@ function computeMindStreak(logs) {
 export default function Sharpen() {
   const { user } = useAuth();
   const [mindLogs, setMindLogs] = useState([]);
-  const [activeGame, setActiveGame] = useState(
-    () => localStorage.getItem('vela_sharpen_game') || 'sudoku',
-  );
+  // A saved choice can be a game that no longer exists (e.g. the removed
+  // crossword); fall back to Sudoku so a tab is always highlighted.
+  const [activeGame, setActiveGame] = useState(() => {
+    const saved = localStorage.getItem('vela_sharpen_game');
+    return GAMES.some((g) => g.id === saved) ? saved : 'sudoku';
+  });
 
   const handleGameChange = useCallback((id) => {
     setActiveGame(id);

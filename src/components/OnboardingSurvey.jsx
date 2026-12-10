@@ -95,7 +95,6 @@ const PROFILE_STEPS = [
     exclusive: 'No mind games',
     options: [
       'Sudoku',
-      'Crossword',
       'Word Puzzles',
       'Memory Games',
       'Logic Games',
@@ -173,7 +172,7 @@ export default function OnboardingSurvey({ open, onComplete, onShowInstallPrompt
     setSaveError(false);
     setAnswers({
       equipment: toEquipmentList(fitnessProfile?.equipment),
-      mind_games: toEquipmentList(fitnessProfile?.mind_games),
+      mind_games: toEquipmentList(fitnessProfile?.mind_games).filter((g) => g !== 'Crossword'),
       dietary_preference:
         fitnessProfile?.dietary_preference || DIETARY_OPTIONS[0],
     });

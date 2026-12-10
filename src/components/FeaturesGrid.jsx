@@ -9,7 +9,7 @@ const features = [
   {
     icon: '🧠',
     name: 'Daily Mind Games',
-    desc: 'Sudoku, crosswords, memory games, and word puzzles. Slotted into 5–10 minute windows to maintain mental sharpness throughout the day.',
+    desc: 'Sudoku, memory games, word puzzles, and logic games. Slotted into 5–10 minute windows to maintain mental sharpness throughout the day.',
   },
   {
     icon: '📓',

@@ -16,7 +16,6 @@ import styles from './Settings.module.css';
 
 const MIND_GAME_OPTIONS = [
   'Sudoku',
-  'Crossword',
   'Word Puzzles',
   'Memory Games',
   'Logic Games',
@@ -34,7 +33,8 @@ export default function Settings({ onEditSchedule }) {
   const [nameSaved, setNameSaved] = useState(false);
   const [nameError, setNameError] = useState('');
   const [mindGames, setMindGames] = useState(
-    fitnessProfile?.mind_games || [],
+    // Drop the removed crossword so an old saved choice is not re-saved.
+    (fitnessProfile?.mind_games || []).filter((g) => g !== 'Crossword'),
   );
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);

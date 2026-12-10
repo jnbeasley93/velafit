@@ -6,7 +6,7 @@ const cards = [
     icon: '🧩',
     title: 'Daily Mind Games',
     desc: 'Five to ten minute brain challenges slotted into your available windows. Keeps the mind engaged without adding to your to-do list.',
-    freeTags: ['Sudoku', 'Crossword', 'Memory'],
+    freeTags: ['Sudoku', 'Memory'],
     proTags: ['Word Puzzles', 'Logic Games'],
   },
   {

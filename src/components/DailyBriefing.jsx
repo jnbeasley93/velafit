@@ -30,7 +30,7 @@ const staticPlanItems = [
   },
   {
     dot: 'dotGold',
-    text: "5-minute brain break: today's crossword is queued and ready.",
+    text: "5-minute brain break: today's puzzle is queued and ready.",
     duration: '5 min',
   },
   {

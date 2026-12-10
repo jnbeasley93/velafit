@@ -250,7 +250,7 @@ function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
 // ─────────────────────────────────────────────
 
 function MindGamePhase({ preferences, onBack, onOpenSharpen }) {
-  const prefs = (preferences || []).filter((p) => p !== 'No mind games');
+  const prefs = (preferences || []).filter((p) => p !== 'No mind games' && p !== 'Crossword');
 
   return (
     <div className={styles.bodyInner}>
@@ -259,8 +259,8 @@ function MindGamePhase({ preferences, onBack, onOpenSharpen }) {
         <h3 className={styles.mindTitle}>Sharpen your mind</h3>
         <p className={styles.mindSub}>
           Round out your session with a quick cognitive puzzle. Sharpen has
-          Sudoku, word, memory, logic, and crossword games. Five to ten
-          minutes keeps your focus as fit as the rest of you.
+          Sudoku, word, memory, and logic games. Five to ten minutes keeps
+          your focus as fit as the rest of you.
         </p>
         {prefs.length > 0 && (
           <div className={styles.mindPrefs}>
