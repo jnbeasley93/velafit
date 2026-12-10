@@ -123,7 +123,7 @@ Deno.serve(async () => {
                 target_channel: 'push',
                 headings: { en: 'Your session is ready. 🐸' },
                 contents: { en: `VelaFit · You have a ${sessionMins}-minute session today. Tap to start.` },
-                url: 'https://vela-fitness.vercel.app/dashboard',
+                url: 'https://velafit.app/dashboard',
               }),
             })
             const json = await res.json()
@@ -187,7 +187,7 @@ Deno.serve(async () => {
                     target_channel: 'push',
                     headings: { en: 'New week ahead. 📅' },
                     contents: { en: 'VelaFit · Does your schedule still work for you? Tap to check in.' },
-                    url: 'https://vela-fitness.vercel.app/dashboard',
+                    url: 'https://velafit.app/dashboard',
                   }),
                 })
                 const json = await res.json()
