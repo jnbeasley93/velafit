@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
 import { WORD_LIST } from '../data/wordList';
+import SharpenDone from './SharpenDone';
 import styles from './WordPuzzleGame.module.css';
 
 
@@ -36,7 +37,7 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function WordPuzzleGame() {
+export default function WordPuzzleGame({ onDone }) {
   const { user } = useAuth();
   const today = localDateStr();
   const daily = getDailyWord(today);
@@ -168,6 +169,7 @@ export default function WordPuzzleGame() {
             Sharp. Words shape the mind like reps shape the body.
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--stone)' }}>Come back tomorrow for a new puzzle &#x1F438;</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );
@@ -182,6 +184,7 @@ export default function WordPuzzleGame() {
           <p className={styles.endAnswer}>{daily.word}</p>
           <p className={styles.timer}>{formatTime(seconds)} · {3 - lives} wrong</p>
           <p className={styles.endSub}>Come back tomorrow for a new word.</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );
@@ -195,6 +198,7 @@ export default function WordPuzzleGame() {
           <h3 className={styles.endTitle}>Better luck tomorrow.</h3>
           <p className={styles.endSub}>The word was:</p>
           <p className={styles.endAnswer}>{daily.word}</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );

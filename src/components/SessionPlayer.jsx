@@ -504,9 +504,9 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
 
   const rated = ratedSessionId != null && ratedSessionId === sessionIdRef.current;
   const menuChoices = [
-    ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: openSharpen }]),
     { key: 'journal', label: 'Journal', onClick: openJournal, disabled: journalSaved },
     { key: 'feedback', label: 'Log workout feedback', onClick: openRating, disabled: rated },
+    ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: openSharpen }]),
     { key: 'close', label: 'Close', onClick: handleClose, secondary: true },
   ];
 

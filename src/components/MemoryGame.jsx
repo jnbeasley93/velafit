@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
+import SharpenDone from './SharpenDone';
 import styles from './MemoryGame.module.css';
 
 const EMOJI_POOL = ['🐸','🌿','⚡','🎯','🧩','💪','🏃','🌙','☀️','🎵','🦋','🌊','🔥','❄️','🌸','🎪','🦊','🐺','🌴','🎭'];
@@ -30,7 +31,7 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function MemoryGame() {
+export default function MemoryGame({ onDone }) {
   const { user } = useAuth();
   const today = localDateStr();
   const dateSeed = today.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
@@ -175,6 +176,7 @@ export default function MemoryGame() {
             Pattern recognized. A sharp memory is a trained memory.
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--stone)' }}>Come back tomorrow for a new puzzle &#x1F438;</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );
@@ -192,6 +194,7 @@ export default function MemoryGame() {
           <button className={styles.btn} onClick={handlePlayAgain}>
             Play Again
           </button>
+          <div style={{ marginTop: '1rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );

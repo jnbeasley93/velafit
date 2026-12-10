@@ -1,0 +1,22 @@
+.done {
+  padding: 0.6rem 1.6rem;
+  min-height: 44px;
+  background: var(--green-deep);
+  color: var(--cream);
+  border: none;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.done:hover {
+  opacity: 0.88;
+}
+
+.done:focus-visible {
+  outline: 2px solid var(--green-accent);
+  outline-offset: 2px;
+}

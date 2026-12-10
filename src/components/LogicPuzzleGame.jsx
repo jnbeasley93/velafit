@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
+import SharpenDone from './SharpenDone';
 import styles from './LogicPuzzleGame.module.css';
 
 // ── Algorithmic puzzle generator ────────────────
@@ -167,7 +168,7 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function LogicPuzzleGame() {
+export default function LogicPuzzleGame({ onDone }) {
   const { user } = useAuth();
   const today = localDateStr();
   const [puzzles] = useState(() => getDailyPuzzles(today));
@@ -279,6 +280,7 @@ export default function LogicPuzzleGame() {
             Logic is a muscle. You just trained it.
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--stone)' }}>Come back tomorrow for a new puzzle &#x1F438;</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );
@@ -300,6 +302,7 @@ export default function LogicPuzzleGame() {
           <p style={{ fontSize: '0.82rem', color: 'var(--stone)', fontWeight: 300, marginTop: '0.75rem' }}>
             Come back tomorrow for a new set.
           </p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );

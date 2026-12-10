@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import SudokuGame from './SudokuGame';
 import WordPuzzleGame from './WordPuzzleGame';
 import MemoryGame from './MemoryGame';
 import LogicPuzzleGame from './LogicPuzzleGame';
+import SharpenDone from './SharpenDone';
 import styles from './Settle.module.css';
 
 const GAMES = [
@@ -34,6 +36,8 @@ function computeMindStreak(logs) {
 
 export default function Sharpen() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const goDone = useCallback(() => navigate('/dashboard'), [navigate]);
   const [mindLogs, setMindLogs] = useState([]);
   // A saved choice can be a game that no longer exists (e.g. the removed
   // crossword); fall back to Sudoku so a tab is always highlighted.
@@ -79,10 +83,15 @@ export default function Sharpen() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <h1 className={styles.pageTitle}>🧩 Sharpen</h1>
-        <p className={styles.pageSub}>
-          Daily cognitive training. One puzzle a day.
-        </p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
+          <div>
+            <h1 className={styles.pageTitle}>🧩 Sharpen</h1>
+            <p className={styles.pageSub}>
+              Daily cognitive training. One puzzle a day.
+            </p>
+          </div>
+          <SharpenDone onDone={goDone} />
+        </div>
 
         <div className={styles.cardJournal}>
           <div className={styles.velaPrompt}>
@@ -149,7 +158,7 @@ export default function Sharpen() {
           ))}
         </div>
 
-        <ActiveComponent />
+        <ActiveComponent onDone={goDone} />
       </div>
     </div>
   );

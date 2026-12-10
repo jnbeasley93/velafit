@@ -8,6 +8,7 @@ import {
   createPuzzle,
   isSolved,
 } from '../lib/sudoku';
+import SharpenDone from './SharpenDone';
 import styles from './SudokuGame.module.css';
 
 const MAX_HINTS = 3;
@@ -32,7 +33,7 @@ function cloneNotes(notes) {
   return notes.map((row) => row.map((s) => new Set(s)));
 }
 
-export default function SudokuGame() {
+export default function SudokuGame({ onDone }) {
   const { user } = useAuth();
 
   // Already-completed check
@@ -364,6 +365,7 @@ export default function SudokuGame() {
             Sharp mind. Consistency compounds &mdash; for your body and your mind.
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--stone)' }}>Come back tomorrow for a new puzzle &#x1F438;</p>
+          <div style={{ marginTop: '1.25rem' }}><SharpenDone onDone={onDone} /></div>
         </div>
       </div>
     );
@@ -492,7 +494,7 @@ export default function SudokuGame() {
             Come back tomorrow for a new puzzle. Consistency compounds,
             for your body and your mind.
           </p>
-          <button className={styles.btnClose} onClick={() => setCompleted(false)}>
+          <button className={styles.btnClose} onClick={onDone || (() => setCompleted(false))}>
             Done
           </button>
         </div>
