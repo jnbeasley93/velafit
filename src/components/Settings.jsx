@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { supabase } from '../lib/supabase';
+import { toEquipmentList } from '../lib/daySettings';
 import { promptNotificationPermission, registerPushSubscription } from '../lib/oneSignal';
 import OnboardingSurvey, {
   NOTIFICATION_TIME_MAP,
@@ -261,9 +262,11 @@ export default function Settings({ onEditSchedule }) {
                 <div key={key} className={styles.fieldRow}>
                   <span className={styles.fieldLabel}>{label}</span>
                   <span className={styles.fieldValue}>
-                    {Array.isArray(fitnessProfile[key])
-                      ? fitnessProfile[key].join(', ')
-                      : fitnessProfile[key] || '—'}
+                    {key === 'equipment'
+                      ? toEquipmentList(fitnessProfile[key]).join(', ') || '—'
+                      : Array.isArray(fitnessProfile[key])
+                        ? fitnessProfile[key].join(', ')
+                        : fitnessProfile[key] || '—'}
                   </span>
                 </div>
               ))}

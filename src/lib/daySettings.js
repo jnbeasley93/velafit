@@ -3,9 +3,20 @@
 // map or key means "full inventory", so pre-feature plans keep today's
 // behavior unchanged.
 
-// Legacy profiles (pre-multi-select) store equipment as a single string.
+// Saved before "Dumbbells" and "Kettlebells" became separate options.
+export const LEGACY_DUMBBELLS_KETTLEBELLS = 'Dumbbells and/or Kettlebells';
+
+// Legacy profiles (pre-multi-select) store equipment as a single string. The
+// pre-split dumbbell/kettlebell label is read as both new options, so nobody
+// loses equipment until they edit the list themselves.
 export function toEquipmentList(value) {
-  return Array.isArray(value) ? value : value ? [value] : [];
+  const raw = Array.isArray(value) ? value : value ? [value] : [];
+  const out = [];
+  for (const item of raw) {
+    const items = item === LEGACY_DUMBBELLS_KETTLEBELLS ? ['Dumbbells', 'Kettlebells'] : [item];
+    for (const x of items) if (!out.includes(x)) out.push(x);
+  }
+  return out;
 }
 
 export const SETTING_LABELS = {

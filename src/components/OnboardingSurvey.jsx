@@ -80,7 +80,8 @@ const PROFILE_STEPS = [
     options: [
       'None — bodyweight only',
       'Resistance bands',
-      'Dumbbells and/or Kettlebells',
+      'Dumbbells',
+      'Kettlebells',
       'Pull-up bar',
       'Full home gym',
       'Commercial gym access',

@@ -1,4 +1,4 @@
-import { getExercisesForProfile, variantKey } from '../data/workouts';
+import { getExercisesForProfile, variantKey, isGymMode } from '../data/workouts';
 
 /**
  * Time breakdown: given total session minutes and mind-game preference,
@@ -36,6 +36,11 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
   return numSets * (0.67 + restMins);
 }
 
+// Gym mode caps bodyweight work at two exercises: one warm-up and, if time
+// allows, one finisher. Everything between them needs equipment.
+const FINISHER_MIN_MAIN_MINS = 8;   // keep at least this much main work after reserving the finisher
+const GYM_WARMUP_MINS = 2;          // one light exercise instead of the usual 5-minute warm-up
+
 /**
  * Build a workout session from the user's fitness profile.
  *
@@ -45,18 +50,23 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
  * @param {number} [intensityLevel=2] - User's current intensity level (1-5)
  * @param {Set<string>} [removedIds]   - Exercise ids the user marked removed; skipped unless nothing else fits
  * @returns {{ warmup: Array, main: Array, breakdown: Object }}
+ *
+ * Gym mode (commercial gym access in play): one bodyweight warm-up, equipment
+ * main work, and optionally one bodyweight finisher (core, push-up or lunge)
+ * at the end of `main`. Never more than two bodyweight exercises, never a
+ * household-tagged one.
  */
 export function buildSession(fitnessProfile, sessionMins, noMindGames, intensityLevel = 2, removedIds = null) {
-  const pick = (category, count, level = intensityLevel) =>
-    getExercisesForProfile(fitnessProfile, category, count, level, removedIds);
+  const gymMode = isGymMode(fitnessProfile);
   const breakdown = getTimeBreakdown(sessionMins, noMindGames);
   const workoutMins = breakdown.workout;
 
-  // One exercise per variant group across the whole session, warm-up included.
+  // One exercise per variant group across the whole session.
   const usedIds = new Set();
-  const pickUnique = (category, count, level = intensityLevel) => {
+  const pickUnique = (category, count, level = intensityLevel, options = {}) => {
     const picked = [];
-    for (const ex of pick(category, 20, level)) {
+    const pool = getExercisesForProfile(fitnessProfile, category, 20, level, removedIds, options);
+    for (const ex of pool) {
       if (picked.length >= count) break;
       const key = variantKey(ex);
       if (usedIds.has(key)) continue;
@@ -66,36 +76,70 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
     return picked;
   };
 
-  // ── Warmup (5 min max, 2-3 exercises) ──
-  // Always: 1 light cardio + 1 core/mobility. 30+ min sessions add a leg move.
-  const warmup = [
-    ...pickUnique('cardio', 1),
-    ...pickUnique('core', 1),
-    ...(workoutMins >= 25 ? pickUnique('legs', 1, Math.min(intensityLevel, 2)) : []),
-  ];
+  let warmup;
+  let warmupTime;
+  let finisher = null;
 
-  // The warm-up is the only non-main block; the time that used to go to a
-  // cooldown goes to the main block, so the session still fills the minutes
-  // the user chose.
-  const warmupTime = 5;
-  const mainMins = Math.max(workoutMins - warmupTime, 5);
+  if (gymMode) {
+    // One bodyweight warm-up: cardio first, then core, then legs.
+    warmup = [];
+    for (const category of ['cardio', 'core', 'legs']) {
+      warmup = pickUnique(category, 1, intensityLevel, { bodyweight: 'only' });
+      if (warmup.length) break;
+    }
+    warmupTime = GYM_WARMUP_MINS;
+  } else {
+    // Always: 1 light cardio + 1 core/mobility. 30+ min sessions add a leg move.
+    warmup = [
+      ...pickUnique('cardio', 1),
+      ...pickUnique('core', 1),
+      ...(workoutMins >= 25 ? pickUnique('legs', 1, Math.min(intensityLevel, 2)) : []),
+    ];
+    warmupTime = 5;
+  }
+
+  // The time a cooldown used to take goes to the main block, and so does the
+  // time a shorter gym warm-up frees up.
+  let mainMins = Math.max(workoutMins - warmupTime, 5);
+
+  if (gymMode) {
+    // Optional finisher: a core move, a push-up variation or a lunge, only if
+    // the main block keeps enough room after its time is set aside.
+    const options = { bodyweight: 'only' };
+    const candidates = [
+      ...getExercisesForProfile(fitnessProfile, 'core', 20, intensityLevel, removedIds, options),
+      ...getExercisesForProfile(fitnessProfile, 'push', 20, intensityLevel, removedIds, options),
+      ...getExercisesForProfile(fitnessProfile, 'legs', 20, intensityLevel, removedIds, options)
+        .filter((ex) => /lunge/i.test(ex.name)),
+    ].filter((ex) => !usedIds.has(variantKey(ex)));
+    if (candidates.length > 0) {
+      const ex = candidates[Math.floor(Math.random() * candidates.length)];
+      const exTime = estimateExerciseMinutes(ex, intensityLevel);
+      if (mainMins - exTime >= FINISHER_MIN_MAIN_MINS) {
+        finisher = ex;
+        usedIds.add(variantKey(ex));
+        mainMins -= exTime;
+      }
+    }
+  }
 
   // Distribute across categories for balance (push, pull, legs, shoulders/arms)
   const categories = ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'shoulders', 'arms', 'core'];
+  const mainOptions = gymMode ? { bodyweight: 'exclude' } : {};
   const mainExercises = [];
   let remainingMins = mainMins;
   let catIndex = 0;
 
   while (remainingMins > 0 && catIndex < 20) {
     const category = categories[catIndex % categories.length];
-    const candidates = pick(category, 5)
+    const candidates = getExercisesForProfile(fitnessProfile, category, 20, intensityLevel, removedIds, mainOptions)
       .filter((e) => !usedIds.has(variantKey(e)));
 
     if (candidates.length > 0) {
       const ex = candidates[0];
       const exTime = estimateExerciseMinutes(ex, intensityLevel);
       if (remainingMins - exTime < -2) {
-        // Would go too far over — skip this category
+        // Would go too far over: skip this category
         catIndex++;
         continue;
       }
@@ -105,6 +149,8 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
     }
     catIndex++;
   }
+
+  if (finisher) mainExercises.push(finisher);
 
   return {
     warmup,

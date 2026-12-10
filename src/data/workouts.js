@@ -1,3 +1,5 @@
+import { toEquipmentList } from '../lib/daySettings';
+
 // ─────────────────────────────────────────────────────────────
 // VelaFit Workout Library — 150+ exercises across 3 equipment tiers
 // ─────────────────────────────────────────────────────────────
@@ -78,7 +80,7 @@ export const exercises = [
     id: 'decline-push-up',
     name: 'Decline Push-Up',
     category: 'push',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x5', 2: '3x6', 3: '3x10', 4: '4x10', 5: '4x12' },
@@ -94,7 +96,7 @@ export const exercises = [
     id: 'incline-push-up',
     name: 'Incline Push-Up',
     category: 'push',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 1,
     isElite: false,
     sets: { 1: '2x10', 2: '3x12', 3: '3x15', 4: '4x15', 5: '4x20' },
@@ -308,7 +310,7 @@ export const exercises = [
     id: 'bulgarian-split-squat',
     name: 'Bulgarian Split Squat',
     category: 'legs',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x5/side', 2: '3x6/side', 3: '3x8/side', 4: '4x8/side', 5: '4x10/side' },
@@ -324,7 +326,7 @@ export const exercises = [
     id: 'pistol-squat-partial',
     name: 'Pistol Squat (Partial / Assisted)',
     category: 'legs',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x3/side', 2: '2x5/side', 3: '3x5/side', 4: '3x6/side', 5: '4x6/side' },
@@ -917,7 +919,7 @@ export const exercises = [
     id: 'dumbbell-row',
     name: 'Dumbbell Row',
     category: 'pull',
-    equipment: ['dumbbells'],
+    equipment: ['dumbbells', 'bench'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x8/side', 2: '3x8/side', 3: '3x10/side', 4: '4x10/side', 5: '4x12/side' },
@@ -1211,7 +1213,7 @@ export const exercises = [
     id: 'kb-row',
     name: 'Kettlebell Row',
     category: 'pull',
-    equipment: ['kettlebells'],
+    equipment: ['kettlebells', 'bench'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x8/side', 2: '3x8/side', 3: '3x10/side', 4: '4x10/side', 5: '4x12/side' },
@@ -1298,7 +1300,7 @@ export const exercises = [
     id: 'incline-barbell-bench',
     name: 'Incline Barbell Bench Press',
     category: 'push',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 3,
     isElite: true,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x8', 5: '4x10' },
@@ -1426,7 +1428,7 @@ export const exercises = [
     id: 'barbell-hip-thrust',
     name: 'Barbell Hip Thrust',
     category: 'legs',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 3,
     isElite: true,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x10', 5: '4x12' },
@@ -1458,7 +1460,7 @@ export const exercises = [
     id: 'barbell-bench-press',
     name: 'Barbell Bench Press (Flat)',
     category: 'push',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 3,
     isElite: true,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x8', 5: '4x10' },
@@ -1474,7 +1476,7 @@ export const exercises = [
     id: 'barbell-bench-wide',
     name: 'Barbell Bench Press (Wide Grip)',
     category: 'push',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x8', 5: '4x10' },
@@ -1490,7 +1492,7 @@ export const exercises = [
     id: 'barbell-bench-close',
     name: 'Barbell Bench Press (Close Grip)',
     category: 'push',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 3,
     isElite: false,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x8', 5: '4x10' },
@@ -1576,7 +1578,7 @@ export const exercises = [
     id: 'skull-crusher',
     name: 'Skull Crusher (Lying Tricep Extension)',
     category: 'arms',
-    equipment: ['barbell'],
+    equipment: ['barbell', 'bench'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x8', 2: '3x8', 3: '3x10', 4: '4x10', 5: '4x12' },
@@ -2123,7 +2125,7 @@ export const exercises = [
     id: 'single-leg-calf-raise',
     name: 'Single-Leg Calf Raise',
     category: 'legs',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x8/side', 2: '3x10/side', 3: '3x12/side', 4: '4x12/side', 5: '4x15/side' },
@@ -2369,7 +2371,7 @@ export const exercises = [
     id: 'preacher-curl',
     name: 'Preacher Curl (EZ-Bar)',
     category: 'arms',
-    equipment: ['gym'],
+    equipment: ['gym', 'bench'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x8', 2: '3x10', 3: '3x12', 4: '4x10', 5: '4x12' },
@@ -2481,7 +2483,7 @@ export const exercises = [
     id: 'bench-dip',
     name: 'Bench Dip',
     category: 'push',
-    equipment: ['none'],
+    equipment: ['none', 'household'],
     difficulty: 2,
     isElite: false,
     sets: { 1: '2x6', 2: '3x8', 3: '3x10', 4: '4x10', 5: '4x15' },
@@ -2507,10 +2509,15 @@ export const exercises = [
 const EQUIPMENT_MAP = {
   'None — bodyweight only': ['none'],
   'Resistance bands': ['bands'],
+  'Dumbbells': ['dumbbells'],
+  'Kettlebells': ['kettlebells'],
+  // Saved before the option was split in two: reads as both until edited.
   'Dumbbells and/or Kettlebells': ['dumbbells', 'kettlebells'],
   'Pull-up bar': ['pull-up-bar'],
-  'Full home gym': ['none', 'bands', 'dumbbells', 'kettlebells', 'pull-up-bar'],
-  'Commercial gym access': ['none', 'bands', 'dumbbells', 'kettlebells', 'pull-up-bar', 'barbell', 'gym'],
+  // A full home gym and a commercial gym both come with a bench; no other
+  // option does, so bench-only exercises stay out of everyone else's pool.
+  'Full home gym': ['none', 'bands', 'dumbbells', 'kettlebells', 'pull-up-bar', 'bench'],
+  'Commercial gym access': ['none', 'bands', 'dumbbells', 'kettlebells', 'pull-up-bar', 'barbell', 'gym', 'bench'],
 };
 
 // Tags no inventory label names directly. Exercises tagged 'household' are
@@ -2518,6 +2525,22 @@ const EQUIPMENT_MAP = {
 // frame). Any non-bodyweight inventory implies a home to find one in; the
 // bodyweight-only setting grants nothing, so they stay out of it.
 const IMPLIED_TAGS = ['household'];
+
+// Tags that mean "no equipment": a bodyweight exercise carries only these.
+const BODYWEIGHT_TAGS = new Set(['none', 'household']);
+
+/** True when the exercise needs nothing but the body (and maybe a household object). */
+export function isBodyweight(ex) {
+  return ex.equipment.every((tag) => BODYWEIGHT_TAGS.has(tag));
+}
+
+/**
+ * Gym mode: the equipment in play includes commercial gym access. Day settings
+ * narrow the inventory first, so a "home" or "bodyweight" day is never gym mode.
+ */
+export function isGymMode(fitnessProfile) {
+  return toEquipmentList(fitnessProfile?.equipment).includes('Commercial gym access');
+}
 
 /**
  * Overlapping exercises share a `variantGroup`; sessions serve one per group.
@@ -2537,13 +2560,19 @@ export function variantKey(ex) {
  * @param {number}  [intensityLevel=2] - The user's current intensity_level (1-5)
  * @param {Set<string>} [excludeIds]   - Exercise ids to skip (the user's removed exercises).
  *   If skipping them would leave nothing to pick, the unfiltered pool is used instead.
+ * @param {Object} [options]
+ * @param {'only'|'exclude'} [options.bodyweight] - 'only' keeps bodyweight exercises
+ *   (tagged none or household), 'exclude' keeps exercises that need equipment.
+ *   Applied before the removed-exercise fallback, so the fallback never breaks it.
  * @returns {Array} A randomly-selected subset of matching exercises
+ *
+ * In gym mode household-tagged exercises are never returned.
  */
-export function getExercisesForProfile(fitnessProfile, category, count = 5, intensityLevel = 2, excludeIds = null) {
+export function getExercisesForProfile(fitnessProfile, category, count = 5, intensityLevel = 2, excludeIds = null, options = {}) {
   // Build the set of equipment tags this user has access to
   const userEquipment = new Set(['none']); // everyone gets bodyweight
-  const profileEquipment = fitnessProfile?.equipment || [];
-  const equipmentList = Array.isArray(profileEquipment) ? profileEquipment : [profileEquipment];
+  const equipmentList = toEquipmentList(fitnessProfile?.equipment);
+  const gymMode = equipmentList.includes('Commercial gym access');
 
   for (const label of equipmentList) {
     const mapped = EQUIPMENT_MAP[label];
@@ -2569,6 +2598,12 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
 
     // Category filter
     if (category && ex.category !== category) return false;
+
+    // Gym mode never serves moves that lean on a household object
+    if (gymMode && ex.equipment.includes('household')) return false;
+
+    if (options.bodyweight === 'only' && !isBodyweight(ex)) return false;
+    if (options.bodyweight === 'exclude' && isBodyweight(ex)) return false;
 
     return true;
   });
