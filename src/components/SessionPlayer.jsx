@@ -211,7 +211,7 @@ function JournalPhase({ onSaved, onBack, journalText, setJournalText }) {
 // Phase: Finish (message + "Hop on" menu)
 // ─────────────────────────────────────────────
 
-function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
+function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError, leavePrompt }) {
   return (
     <div className={styles.bodyInner}>
       <div className={styles.finishCard}>
@@ -223,7 +223,22 @@ function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
         >
           Hop on
         </button>
-        {menuOpen && (
+        {menuOpen && leavePrompt && (
+          <div className={styles.finishMenu} role="group" aria-labelledby="leave-prompt-text">
+            <p id="leave-prompt-text" className={styles.finishPromptText}>{leavePrompt.text}</p>
+            <button
+              className={`${styles.finishMenuItem} ${styles.finishMenuClose}`}
+              onClick={leavePrompt.onStay}
+              autoFocus
+            >
+              Stay
+            </button>
+            <button className={styles.finishMenuItem} onClick={leavePrompt.onSkip}>
+              Skip
+            </button>
+          </div>
+        )}
+        {menuOpen && !leavePrompt && (
           <div className={styles.finishMenu} role="menu">
             {choices.map((c) => (
               <button
@@ -316,6 +331,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
   const [showExerciseLog, setShowExerciseLog] = useState(false);
   const [finishMessage, setFinishMessage] = useState(FINISH_MESSAGES[0]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [leavePromptOpen, setLeavePromptOpen] = useState(false);
   const [journalSaved, setJournalSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
   const sessionIdRef = useRef(localDateStr() + '-' + Date.now());
@@ -484,6 +500,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
   }, [ensureWorkoutSaved, navigate, onClose]);
 
   const backToMenu = useCallback(() => {
+    setLeavePromptOpen(false);
     setPhase('finish');
     setMenuOpen(true);
   }, []);
@@ -503,10 +520,24 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
   }, []);
 
   const rated = ratedSessionId != null && ratedSessionId === sessionIdRef.current;
+  // Sharpen leaves the session screen, so ask first if feedback or the journal
+  // is still undone. Nothing undone: go straight on.
+  const undone = [!rated && 'workout feedback', !journalSaved && 'a journal entry'].filter(Boolean);
+  const leavePrompt = leavePromptOpen && undone.length > 0
+    ? {
+        text: `You haven't added ${undone.join(' or ')} yet. Skip ${undone.length > 1 ? 'them' : 'it'}?`,
+        onStay: () => setLeavePromptOpen(false),
+        onSkip: () => { setLeavePromptOpen(false); openSharpen(); },
+      }
+    : null;
+  const onSharpenTap = () => {
+    if (undone.length > 0) setLeavePromptOpen(true);
+    else openSharpen();
+  };
   const menuChoices = [
     { key: 'journal', label: 'Journal', onClick: openJournal, disabled: journalSaved },
     { key: 'feedback', label: 'Log workout feedback', onClick: openRating, disabled: rated },
-    ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: openSharpen }]),
+    ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: onSharpenTap }]),
     { key: 'close', label: 'Close', onClick: handleClose, secondary: true },
   ];
 
@@ -592,6 +623,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
             onToggleMenu={() => setMenuOpen((v) => !v)}
             choices={menuChoices}
             saveError={saveError}
+            leavePrompt={leavePrompt}
           />
         )}
 
