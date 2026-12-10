@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
@@ -248,7 +249,7 @@ function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
 // Phase: Mind Game
 // ─────────────────────────────────────────────
 
-function MindGamePhase({ preferences, onBack }) {
+function MindGamePhase({ preferences, onBack, onOpenSharpen }) {
   const prefs = (preferences || []).filter((p) => p !== 'No mind games');
 
   return (
@@ -272,13 +273,8 @@ function MindGamePhase({ preferences, onBack }) {
           <button className={styles.btnSecondary} onClick={onBack}>
             Back
           </button>
-          <button
-            className={styles.btnPrimary}
-            onClick={() =>
-              window.open('/sharpen', '_blank', 'noopener,noreferrer')
-            }
-          >
-            Open Sharpen ↗
+          <button className={styles.btnPrimary} onClick={onOpenSharpen}>
+            Open Sharpen
           </button>
         </div>
       </div>
@@ -292,6 +288,7 @@ function MindGamePhase({ preferences, onBack }) {
 
 export default function SessionPlayer({ open, session, sessionMins, isImpromptu, ratedSessionId, onClose, onSaved, onRequestRating }) {
   const { user, profile, fitnessProfile, refreshProfile } = useAuth();
+  const navigate = useNavigate();
   const intensityLevel = profile?.intensity_level ?? 2;
   const noMindGames = fitnessProfile?.mind_games?.includes('No mind games') ?? false;
   const mindGamePrefs = fitnessProfile?.mind_games || [];
@@ -468,6 +465,24 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
     setSaveError("We couldn't save your workout. Tap Close again to leave without saving.");
   }, [ensureWorkoutSaved, onClose]);
 
+  // Sharpen opens inside the app, not in a new tab: an installed home-screen
+  // app cannot reliably open a new tab, and a fresh page load of /sharpen
+  // bounces to the dashboard while the session restores. The workout row is
+  // written before leaving; if it is not, stay and say so. Leaving closes the
+  // session, and the browser or phone back gesture returns to where the user
+  // started (the dashboard).
+  const openSharpenPage = useCallback(async () => {
+    const ok = await ensureWorkoutSaved();
+    if (!ok) {
+      setSaveError("We couldn't save your workout yet. Check your connection and try again.");
+      setPhase('finish');
+      setMenuOpen(true);
+      return;
+    }
+    navigate('/sharpen');
+    onClose();
+  }, [ensureWorkoutSaved, navigate, onClose]);
+
   const backToMenu = useCallback(() => {
     setPhase('finish');
     setMenuOpen(true);
@@ -592,7 +607,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
 
         {/* ── Sharpen ── */}
         {phase === 'mind' && (
-          <MindGamePhase preferences={mindGamePrefs} onBack={backToMenu} />
+          <MindGamePhase preferences={mindGamePrefs} onBack={backToMenu} onOpenSharpen={openSharpenPage} />
         )}
       </div>
 
