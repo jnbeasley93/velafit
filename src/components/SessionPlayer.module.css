@@ -393,6 +393,7 @@
   gap: 1.25rem;
   text-align: center;
   padding: 2rem 0;
+  width: 100%;
 }
 
 .finishMessage {
@@ -401,30 +402,84 @@
   line-height: 1.3;
   color: var(--green-deep);
   margin: 0;
+  /* Side padding keeps the title off the screen edge; long lines wrap. */
+  padding: 0 0.75rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* "Hop on" is the main action: the deepest green, larger than the menu below. */
+.finishCard .btnPrimary {
+  flex: none;
+  min-width: 200px;
+  padding: 0.95rem 2.5rem;
+  font-size: 1rem;
+}
+
+.finishCard .btnPrimary:focus-visible {
+  outline: 3px solid var(--green-accent);
+  outline-offset: 3px;
 }
 
 .finishMenu {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
   width: 100%;
   max-width: 320px;
 }
 
+/* Sharpen, Journal, feedback: solid mid green (cream on it is 7.0:1 in light
+   mode); hover goes to the deepest green. Mid green, not the accent, because
+   cream on the accent is only 3.6:1. */
 .finishMenuItem {
   font-family: 'DM Sans', sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
+  min-height: 48px;
   padding: 0.85rem 1rem;
-  background: var(--cream);
-  color: var(--green-deep);
-  border: 1px solid rgba(74, 140, 92, 0.25);
+  background: var(--green-mid);
+  color: var(--cream);
+  border: 2px solid var(--green-mid);
   border-radius: 2px;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
 }
 
+.finishMenuItem:hover:not(:disabled) {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+}
+
+.finishMenuItem:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.finishMenuItem:focus-visible {
+  outline: 3px solid var(--green-accent);
+  outline-offset: 3px;
+}
+
+/* Close: outlined, so it reads as secondary. */
+.finishMenuClose {
+  background: transparent;
+  color: var(--green-mid);
+}
+
+.finishMenuClose:hover:not(:disabled) {
+  background: var(--green-mid);
+  border-color: var(--green-mid);
+  color: var(--cream);
+}
+
+/* Completed items: muted and not clickable, but full-strength text so they
+   stay readable (no opacity fade). */
 .finishMenuItem:disabled {
-  opacity: 0.5;
+  background: color-mix(in srgb, var(--green-mid) 12%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--green-mid) 45%, transparent);
+  color: var(--green-mid);
+  font-weight: 500;
   cursor: default;
 }
 

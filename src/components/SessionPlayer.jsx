@@ -228,7 +228,7 @@ function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
               <button
                 key={c.key}
                 role="menuitem"
-                className={styles.finishMenuItem}
+                className={c.secondary ? `${styles.finishMenuItem} ${styles.finishMenuClose}` : styles.finishMenuItem}
                 onClick={c.onClick}
                 disabled={c.disabled}
               >
@@ -492,7 +492,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
     ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: openSharpen }]),
     { key: 'journal', label: 'Journal', onClick: openJournal, disabled: journalSaved },
     { key: 'feedback', label: 'Log workout feedback', onClick: openRating, disabled: rated },
-    { key: 'close', label: 'Close', onClick: handleClose },
+    { key: 'close', label: 'Close', onClick: handleClose, secondary: true },
   ];
 
   if (!open || !session) return null;
