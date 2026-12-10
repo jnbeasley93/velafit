@@ -336,18 +336,28 @@
 .btnSecondary {
   flex: 1;
   padding: 0.75rem;
-  border: 1.5px solid rgba(74, 140, 92, 0.2);
+  border: 1.5px solid rgba(74, 140, 92, 0.55);
   background: none;
   font-family: 'DM Sans', sans-serif;
   font-size: 0.85rem;
   cursor: pointer;
   border-radius: 2px;
-  color: var(--stone);
+  color: var(--green-mid);
   transition: all 0.2s;
 }
 
 .btnSecondary:hover {
-  border-color: var(--stone);
+  border-color: var(--green-mid);
+}
+
+/* Dark mode: use the accent for the border (the text already uses the mint
+   green-mid) so it stands out on dark cards. */
+[data-theme="dark"] .btnSecondary {
+  border-color: var(--green-accent);
+}
+
+[data-theme="dark"] .btnSecondary:hover {
+  border-color: var(--green-mid);
 }
 
 .btnSecondary:disabled {
