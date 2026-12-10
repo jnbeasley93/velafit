@@ -2535,6 +2535,14 @@ export function isBodyweight(ex) {
 }
 
 /**
+ * True when the inventory in play has any equipment at all (so "home with
+ * equipment" is possible). Bodyweight-only inventories return false.
+ */
+export function hasEquipment(fitnessProfile) {
+  return toEquipmentList(fitnessProfile?.equipment).some((e) => e && e !== 'None — bodyweight only');
+}
+
+/**
  * Gym mode: the equipment in play includes commercial gym access. Day settings
  * narrow the inventory first, so a "home" or "bodyweight" day is never gym mode.
  */

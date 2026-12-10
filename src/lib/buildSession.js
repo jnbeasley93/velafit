@@ -1,4 +1,4 @@
-import { getExercisesForProfile, variantKey, isGymMode } from '../data/workouts';
+import { getExercisesForProfile, variantKey, isGymMode, hasEquipment, isBodyweight } from '../data/workouts';
 
 /**
  * Time breakdown: given total session minutes and mind-game preference,
@@ -39,7 +39,8 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
 // Gym mode caps bodyweight work at two exercises: one warm-up and, if time
 // allows, one finisher. Everything between them needs equipment.
 const FINISHER_MIN_MAIN_MINS = 8;   // keep at least this much main work after reserving the finisher
-const GYM_WARMUP_MINS = 2;          // one light exercise instead of the usual 5-minute warm-up
+const GYM_WARMUP_MINS_EACH = 2;     // minutes budgeted per gym warm-up exercise (the usual warm-up is 5)
+const HOME_BODYWEIGHT_SHARE = 3;    // home with equipment: at most 1 in 3 main exercises is bodyweight
 
 /**
  * Build a workout session from the user's fitness profile.
@@ -51,10 +52,15 @@ const GYM_WARMUP_MINS = 2;          // one light exercise instead of the usual 5
  * @param {Set<string>} [removedIds]   - Exercise ids the user marked removed; skipped unless nothing else fits
  * @returns {{ warmup: Array, main: Array, breakdown: Object }}
  *
- * Gym mode (commercial gym access in play): one bodyweight warm-up, equipment
- * main work, and optionally one bodyweight finisher (core, push-up or lunge)
- * at the end of `main`. Never more than two bodyweight exercises, never a
- * household-tagged one.
+ * Gym mode (commercial gym access in play): a bodyweight warm-up (1 exercise
+ * for 15 and 30 minute sessions, 2 for longer ones), equipment main work, and
+ * optionally one bodyweight finisher (core, push-up or lunge) at the end of
+ * `main`. Never more than two bodyweight exercises in the session, so a
+ * two-exercise warm-up leaves no finisher. Never a household-tagged one.
+ *
+ * Home with equipment: at most 1 in 3 main exercises is bodyweight, rounded
+ * down (a main block of 1-2 has none, 3-5 at most 1, 6-8 at most 2). The
+ * warm-up does not count.
  */
 export function buildSession(fitnessProfile, sessionMins, noMindGames, intensityLevel = 2, removedIds = null) {
   const gymMode = isGymMode(fitnessProfile);
@@ -81,13 +87,15 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   let finisher = null;
 
   if (gymMode) {
-    // One bodyweight warm-up: cardio first, then core, then legs.
+    // Bodyweight warm-up: cardio first, then core, then legs. One exercise for
+    // 15 and 30 minute sessions, two for longer ones.
+    const warmupCount = sessionMins > 30 ? 2 : 1;
     warmup = [];
     for (const category of ['cardio', 'core', 'legs']) {
-      warmup = pickUnique(category, 1, intensityLevel, { bodyweight: 'only' });
-      if (warmup.length) break;
+      if (warmup.length >= warmupCount) break;
+      warmup.push(...pickUnique(category, 1, intensityLevel, { bodyweight: 'only' }));
     }
-    warmupTime = GYM_WARMUP_MINS;
+    warmupTime = GYM_WARMUP_MINS_EACH * warmup.length;
   } else {
     // Always: 1 light cardio + 1 core/mobility. 30+ min sessions add a leg move.
     warmup = [
@@ -102,9 +110,10 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   // time a shorter gym warm-up frees up.
   let mainMins = Math.max(workoutMins - warmupTime, 5);
 
-  if (gymMode) {
+  if (gymMode && warmup.length < 2) {
     // Optional finisher: a core move, a push-up variation or a lunge, only if
-    // the main block keeps enough room after its time is set aside.
+    // the warm-up left room under the two-bodyweight cap and the main block
+    // keeps enough room after its time is set aside.
     const options = { bodyweight: 'only' };
     const candidates = [
       ...getExercisesForProfile(fitnessProfile, 'core', 20, intensityLevel, removedIds, options),
@@ -125,13 +134,21 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
 
   // Distribute across categories for balance (push, pull, legs, shoulders/arms)
   const categories = ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'shoulders', 'arms', 'core'];
-  const mainOptions = gymMode ? { bodyweight: 'exclude' } : {};
+  const capHomeBodyweight = !gymMode && hasEquipment(fitnessProfile);
   const mainExercises = [];
+  let mainBodyweight = 0;
   let remainingMins = mainMins;
   let catIndex = 0;
 
   while (remainingMins > 0 && catIndex < 20) {
     const category = categories[catIndex % categories.length];
+    // Gym main work always needs equipment. At home a bodyweight exercise is
+    // allowed only when it keeps bodyweight at or under 1 in 3 of the main block.
+    const bodyweightAllowed = capHomeBodyweight
+      && mainBodyweight + 1 <= Math.floor((mainExercises.length + 1) / HOME_BODYWEIGHT_SHARE);
+    const mainOptions = gymMode || (capHomeBodyweight && !bodyweightAllowed)
+      ? { bodyweight: 'exclude' }
+      : {};
     const candidates = getExercisesForProfile(fitnessProfile, category, 20, intensityLevel, removedIds, mainOptions)
       .filter((e) => !usedIds.has(variantKey(e)));
 
@@ -144,6 +161,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
         continue;
       }
       mainExercises.push(ex);
+      if (isBodyweight(ex)) mainBodyweight++;
       usedIds.add(variantKey(ex));
       remainingMins -= exTime;
     }
