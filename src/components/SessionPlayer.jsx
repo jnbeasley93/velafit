@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
+import { sendTag } from '../lib/oneSignal';
+import { insertCompletedWorkout, updateWorkoutRow } from '../lib/workoutLog';
 import { requestWakeLock, releaseWakeLock } from '../lib/wakeLock';
 import ExerciseLogModal from './ExerciseLogModal';
 import styles from './SessionPlayer.module.css';
@@ -140,29 +142,37 @@ function RestTimer({ seconds, nextExercise, onDone, onSkip }) {
 // Phase: Journal
 // ─────────────────────────────────────────────
 
-function JournalPhase({ onDone, onSkip, journalText, setJournalText }) {
+// Shown on the finish screen, picked at random per session.
+const FINISH_MESSAGES = [
+  'Cool down and catch your breath!',
+  'Great work, get some water!',
+];
+
+function JournalPhase({ onSaved, onBack, journalText, setJournalText }) {
   const { user } = useAuth();
   const [saving, setSaving] = useState(false);
 
   const handleSave = useCallback(async () => {
-    if (!journalText.trim() || !user) { onSkip(); return; }
+    const text = journalText.trim();
+    if (!text || !user) { onBack(); return; }
     setSaving(true);
     try {
-      await supabase.from('journal_entries').insert({
+      const { error } = await supabase.from('journal_entries').insert({
         user_id: user.id,
         date: localDateStr(),
         prompt: "What's one thing that felt different today than last session?",
-        entry: journalText.trim(),
+        entry: text,
         created_at: new Date().toISOString(),
       });
-      onDone();
+      if (error) console.error('Journal save failed:', error);
+      else await onSaved(text);
     } catch (err) {
       console.error('Journal save failed:', err);
-      onDone();
     } finally {
       setSaving(false);
     }
-  }, [journalText, user, onDone, onSkip]);
+    onBack();
+  }, [journalText, user, onSaved, onBack]);
 
   return (
     <div className={styles.bodyInner}>
@@ -181,16 +191,54 @@ function JournalPhase({ onDone, onSkip, journalText, setJournalText }) {
         />
       </div>
       <div className={styles.footer} style={{ border: 'none', padding: '1rem 0 0' }}>
-        <button className={styles.btnSecondary} onClick={onSkip}>
-          Skip
+        <button className={styles.btnSecondary} onClick={onBack}>
+          Back
         </button>
         <button
           className={styles.btnPrimary}
           onClick={handleSave}
           disabled={saving}
         >
-          {saving ? 'Saving...' : 'Save & Continue →'}
+          {saving ? 'Saving...' : 'Save Entry'}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// Phase: Finish (message + "Hop on" menu)
+// ─────────────────────────────────────────────
+
+function FinishPhase({ message, menuOpen, onToggleMenu, choices, saveError }) {
+  return (
+    <div className={styles.bodyInner}>
+      <div className={styles.finishCard}>
+        <p className={styles.finishMessage}>{message}</p>
+        <button
+          className={styles.btnPrimary}
+          onClick={onToggleMenu}
+          aria-expanded={menuOpen}
+        >
+          Hop on
+        </button>
+        {menuOpen && (
+          <div className={styles.finishMenu} role="menu">
+            {choices.map((c) => (
+              <button
+                key={c.key}
+                role="menuitem"
+                className={styles.finishMenuItem}
+                onClick={c.onClick}
+                disabled={c.disabled}
+              >
+                {c.label}
+                {c.disabled ? ' (done)' : ''}
+              </button>
+            ))}
+          </div>
+        )}
+        {saveError && <p className={styles.finishError}>{saveError}</p>}
       </div>
     </div>
   );
@@ -200,7 +248,7 @@ function JournalPhase({ onDone, onSkip, journalText, setJournalText }) {
 // Phase: Mind Game
 // ─────────────────────────────────────────────
 
-function MindGamePhase({ preferences, onDone }) {
+function MindGamePhase({ preferences, onBack }) {
   const prefs = (preferences || []).filter((p) => p !== 'No mind games');
 
   return (
@@ -221,8 +269,8 @@ function MindGamePhase({ preferences, onDone }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button className={styles.btnSecondary} onClick={onDone}>
-            Continue to rating →
+          <button className={styles.btnSecondary} onClick={onBack}>
+            Back
           </button>
           <button
             className={styles.btnPrimary}
@@ -242,15 +290,15 @@ function MindGamePhase({ preferences, onDone }) {
 // Main SessionPlayer
 // ─────────────────────────────────────────────
 
-export default function SessionPlayer({ open, session, sessionMins, isImpromptu, onClose, onRequestRating }) {
-  const { user, profile, fitnessProfile } = useAuth();
+export default function SessionPlayer({ open, session, sessionMins, isImpromptu, ratedSessionId, onClose, onSaved, onRequestRating }) {
+  const { user, profile, fitnessProfile, refreshProfile } = useAuth();
   const intensityLevel = profile?.intensity_level ?? 2;
   const noMindGames = fitnessProfile?.mind_games?.includes('No mind games') ?? false;
   const mindGamePrefs = fitnessProfile?.mind_games || [];
 
   // All exercises flattened in order
   const allExercises = session
-    ? [...(session.warmup || []), ...(session.main || []), ...(session.cooldown || [])]
+    ? [...(session.warmup || []), ...(session.main || [])]
     : [];
 
   // Block labels for each exercise index
@@ -258,20 +306,32 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
   if (session) {
     const wLen = session.warmup?.length || 0;
     const mLen = session.main?.length || 0;
-    const cLen = session.cooldown?.length || 0;
     for (let i = 0; i < wLen; i++) blockLabels.push('Warm-up');
     for (let i = 0; i < mLen; i++) blockLabels.push('Main');
-    for (let i = 0; i < cLen; i++) blockLabels.push('Cooldown');
   }
 
   const total = allExercises.length;
 
   // State
-  const [phase, setPhase] = useState('workout'); // workout | rest | journal | mind | done
+  const [phase, setPhase] = useState('workout'); // workout | rest | finish | journal | mind
   const [exIndex, setExIndex] = useState(0);
   const [journalText, setJournalText] = useState('');
   const [showExerciseLog, setShowExerciseLog] = useState(false);
+  const [finishMessage, setFinishMessage] = useState(FINISH_MESSAGES[0]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [journalSaved, setJournalSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const sessionIdRef = useRef(localDateStr() + '-' + Date.now());
+
+  // The completed workout_logs row. Written once, when the finish screen is
+  // up and the last exercise's log modal has closed (or on the first menu tap
+  // if that automatic save failed). Rating and journal update this same row.
+  const workoutRowRef = useRef(null);      // id once written
+  const savingRef = useRef(null);          // in-flight save promise
+  const autoSaveTriedRef = useRef(false);  // automatic save runs once per session
+  const closeAnywayRef = useRef(false);    // second Close tap after a failed save
+  const latestRef = useRef({});
+  latestRef.current = { user, profile, sessionMins, isImpromptu, allExercises, refreshProfile, onSaved };
 
   // Reset on open + wake lock
   useEffect(() => {
@@ -280,6 +340,14 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
       setExIndex(0);
       setJournalText('');
       setShowExerciseLog(false);
+      setFinishMessage(FINISH_MESSAGES[Math.floor(Math.random() * FINISH_MESSAGES.length)]);
+      setMenuOpen(false);
+      setJournalSaved(false);
+      setSaveError('');
+      workoutRowRef.current = null;
+      savingRef.current = null;
+      autoSaveTriedRef.current = false;
+      closeAnywayRef.current = false;
       sessionIdRef.current = localDateStr() + '-' + Date.now();
       requestWakeLock();
     }
@@ -297,9 +365,9 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
       setPhase('rest');
       setShowExerciseLog(true);
     } else {
-      // Last exercise done — offer log for last exercise, then journal
+      // Last exercise done: offer the log modal for it, over the finish screen
       setShowExerciseLog(true);
-      setPhase('journal');
+      setPhase('finish');
     }
   }, [exIndex, total]);
 
@@ -320,47 +388,126 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
     }
   }, [exIndex]);
 
-  const handleJournalDone = useCallback(() => {
-    if (noMindGames) {
-      setPhase('done');
-    } else {
-      setPhase('mind');
-    }
-  }, [noMindGames]);
-
-  const handleMindDone = useCallback(() => {
-    setPhase('done');
+  // Writes the completed workout row if it is not written yet. Resolves true
+  // when a row exists (or there is nothing to save), false if the save failed.
+  const ensureWorkoutSaved = useCallback(() => {
+    if (workoutRowRef.current) return Promise.resolve(true);
+    if (savingRef.current) return savingRef.current;
+    const ctx = latestRef.current;
+    if (!ctx.user) return Promise.resolve(true);
+    const run = (async () => {
+      const { id, error } = await insertCompletedWorkout({
+        userId: ctx.user.id,
+        sessionMins: ctx.sessionMins,
+        isImpromptu: ctx.isImpromptu,
+        exerciseObjects: ctx.allExercises,
+        sessionId: sessionIdRef.current,
+      });
+      if (error || !id) {
+        console.error('[SessionPlayer] workout save failed:', error);
+        return false;
+      }
+      workoutRowRef.current = id;
+      setSaveError('');
+      // Notification tags describe a completed workout, so they fire here
+      // rather than waiting for a rating the user may never give.
+      const totalSessions = (ctx.profile?.total_sessions || 0) + 1;
+      sendTag('last_session', localDateStr());
+      sendTag('total_sessions', String(totalSessions));
+      sendTag('session_completed_today', 'true');
+      ctx.onSaved?.();
+      ctx.refreshProfile?.();
+      return true;
+    })().finally(() => { savingRef.current = null; });
+    savingRef.current = run;
+    return run;
   }, []);
 
-  // "done" phase triggers rating and closes
+  // Finish screen is up and the last exercise's log modal is closed: save.
   useEffect(() => {
-    if (phase === 'done' && open) {
-      const exerciseNames = allExercises.map((e) => e.name);
-      const ratingPayload = {
-        sessionMins,
-        isImpromptu: isImpromptu || false,
-        exercisesCompleted: exerciseNames,
-        exerciseObjects: allExercises,
-        sessionId: sessionIdRef.current,
-        journalEntry: journalText.trim() || null,
-      };
-      console.log('[SessionPlayer] done phase, triggering rating with:', ratingPayload);
-      releaseWakeLock();
-      onClose();
-      onRequestRating?.(ratingPayload);
+    if (!open || phase !== 'finish' || showExerciseLog || autoSaveTriedRef.current) return;
+    autoSaveTriedRef.current = true;
+    releaseWakeLock();
+    ensureWorkoutSaved().then((ok) => {
+      if (!ok) setSaveError("We couldn't save your workout yet. We'll try again when you pick an option.");
+    });
+  }, [open, phase, showExerciseLog, ensureWorkoutSaved]);
+
+  // Every menu choice saves first (a no-op once the row exists). A failed save
+  // does not trap the user: the choice still opens, the next tap retries, and
+  // the rating screen inserts the full row itself if none was written.
+  const withSave = useCallback(async (action) => {
+    await ensureWorkoutSaved();
+    action();
+  }, [ensureWorkoutSaved]);
+
+  const openSharpen = useCallback(() => withSave(() => setPhase('mind')), [withSave]);
+  const openJournal = useCallback(() => withSave(() => setPhase('journal')), [withSave]);
+  const openRating = useCallback(() => withSave(() => {
+    // Ratings update the workout row, so there has to be one.
+    if (!workoutRowRef.current) {
+      setSaveError("We couldn't save your workout, so feedback can't be added yet. Check your connection and try again.");
+      return;
     }
-  }, [phase, open, onClose, onRequestRating, sessionMins, isImpromptu, allExercises, journalText]);
+    onRequestRating?.({
+      sessionMins,
+      isImpromptu: isImpromptu || false,
+      exerciseObjects: allExercises,
+      sessionId: sessionIdRef.current,
+      workoutLogId: workoutRowRef.current,
+    });
+  }), [withSave, onRequestRating, sessionMins, isImpromptu, allExercises]);
+
+  const handleClose = useCallback(async () => {
+    const ok = await ensureWorkoutSaved();
+    if (ok || closeAnywayRef.current) {
+      onClose();
+      return;
+    }
+    closeAnywayRef.current = true;
+    setSaveError("We couldn't save your workout. Tap Close again to leave without saving.");
+  }, [ensureWorkoutSaved, onClose]);
+
+  const backToMenu = useCallback(() => {
+    setPhase('finish');
+    setMenuOpen(true);
+  }, []);
+
+  // Journal text goes on the workout row; the journal_entries insert is done
+  // by JournalPhase.
+  const handleJournalSaved = useCallback(async (text) => {
+    setJournalSaved(true);
+    const id = workoutRowRef.current;
+    const { error } = id
+      ? await updateWorkoutRow(id, { journal_entry: text })
+      : { error: new Error('No workout row to update') };
+    if (error) {
+      console.error('[SessionPlayer] journal on workout row failed:', error);
+      setSaveError("Your journal entry was saved, but we couldn't add it to your workout.");
+    }
+  }, []);
+
+  const rated = ratedSessionId != null && ratedSessionId === sessionIdRef.current;
+  const menuChoices = [
+    ...(noMindGames ? [] : [{ key: 'sharpen', label: 'Sharpen', onClick: openSharpen }]),
+    { key: 'journal', label: 'Journal', onClick: openJournal, disabled: journalSaved },
+    { key: 'feedback', label: 'Log workout feedback', onClick: openRating, disabled: rated },
+    { key: 'close', label: 'Close', onClick: handleClose },
+  ];
 
   if (!open || !session) return null;
 
   const phaseTitle =
     phase === 'rest'
       ? 'Rest'
-      : phase === 'journal'
-        ? 'Journal'
-        : phase === 'mind'
-          ? 'Mind Game'
-          : `Exercise ${exIndex + 1} of ${total}`;
+      : phase === 'finish'
+        ? 'Workout complete'
+        : phase === 'journal'
+          ? 'Journal'
+          : phase === 'mind'
+            ? 'Sharpen'
+            : `Exercise ${exIndex + 1} of ${total}`;
+  const afterWorkout = phase === 'finish' || phase === 'journal' || phase === 'mind';
 
   return (
     <div className={styles.overlay}>
@@ -368,12 +515,7 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
         <div
           className={styles.progressFill}
           style={{
-            width:
-              phase === 'journal'
-                ? '85%'
-                : phase === 'mind'
-                  ? '95%'
-                  : `${progress}%`,
+            width: afterWorkout ? '100%' : `${progress}%`,
           }}
         />
       </div>
@@ -381,20 +523,23 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <span className={styles.phaseLabel}>
-            {phase === 'workout' || phase === 'rest' ? 'Workout' : phase === 'journal' ? 'Reflect' : 'Mind'}
+            {phase === 'workout' || phase === 'rest' ? 'Workout' : phase === 'journal' ? 'Reflect' : phase === 'mind' ? 'Mind' : 'Done'}
           </span>
           <h2 className={styles.headerTitle}>{phaseTitle}</h2>
         </div>
-        <button
-          className={styles.btnExit}
-          onClick={() => {
-            if (confirm('End session early? Your progress so far won\'t be saved.')) {
-              onClose();
-            }
-          }}
-        >
-          End Session
-        </button>
+        {/* Once the workout is finished it is saved; the menu's Close replaces this. */}
+        {!afterWorkout && (
+          <button
+            className={styles.btnExit}
+            onClick={() => {
+              if (confirm('End session early? Your progress so far won\'t be saved.')) {
+                onClose();
+              }
+            }}
+          >
+            End Session
+          </button>
+        )}
       </div>
 
       <div className={styles.body}>
@@ -424,19 +569,30 @@ export default function SessionPlayer({ open, session, sessionMins, isImpromptu,
           />
         )}
 
-        {/* ── Journal phase ── */}
+        {/* ── Finish screen: message + "Hop on" menu ── */}
+        {phase === 'finish' && (
+          <FinishPhase
+            message={finishMessage}
+            menuOpen={menuOpen}
+            onToggleMenu={() => setMenuOpen((v) => !v)}
+            choices={menuChoices}
+            saveError={saveError}
+          />
+        )}
+
+        {/* ── Journal ── */}
         {phase === 'journal' && (
           <JournalPhase
-            onDone={handleJournalDone}
-            onSkip={handleJournalDone}
+            onSaved={handleJournalSaved}
+            onBack={backToMenu}
             journalText={journalText}
             setJournalText={setJournalText}
           />
         )}
 
-        {/* ── Mind game phase ── */}
+        {/* ── Sharpen ── */}
         {phase === 'mind' && (
-          <MindGamePhase preferences={mindGamePrefs} onDone={handleMindDone} />
+          <MindGamePhase preferences={mindGamePrefs} onBack={backToMenu} />
         )}
       </div>
 

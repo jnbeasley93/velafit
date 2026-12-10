@@ -67,7 +67,8 @@ function AppInner() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [pendingPlanBuilder, setPendingPlanBuilder] = useState(false);
   const [ratingOpen, setRatingOpen] = useState(false);
-  const [ratingData, setRatingData] = useState({ sessionMins: 30, isImpromptu: false, exercisesCompleted: [], exerciseObjects: [], sessionId: null, journalEntry: null });
+  const [ratingData, setRatingData] = useState({ sessionMins: 30, isImpromptu: false, exerciseObjects: [], sessionId: null, workoutLogId: null });
+  const [ratedSessionId, setRatedSessionId] = useState(null);
   const [sessionOpen, setSessionOpen] = useState(false);
   const [sessionData, setSessionData] = useState(null);
   const [sessionMins, setSessionMins] = useState(30);
@@ -313,7 +314,9 @@ function AppInner() {
         session={sessionData}
         sessionMins={sessionMins}
         isImpromptu={sessionIsImpromptu}
-        onClose={() => setSessionOpen(false)}
+        ratedSessionId={ratedSessionId}
+        onClose={() => { setSessionOpen(false); setSessionIsImpromptu(false); }}
+        onSaved={() => setLogsVersion((v) => v + 1)}
         onRequestRating={(data) => {
           console.log('[App] onRequestRating received:', data);
           setRatingData(data);
@@ -322,14 +325,11 @@ function AppInner() {
       />
       <PostWorkoutRating
         open={ratingOpen}
-        onClose={() => { setRatingOpen(false); setSessionIsImpromptu(false); }}
-        onSaved={() => setLogsVersion((v) => v + 1)}
-        sessionLength={ratingData.sessionMins}
-        isImpromptu={ratingData.isImpromptu}
-        exercisesCompleted={ratingData.exercisesCompleted}
+        onClose={() => setRatingOpen(false)}
+        onSaved={() => { setLogsVersion((v) => v + 1); setRatedSessionId(ratingData.sessionId); }}
         exerciseObjects={ratingData.exerciseObjects}
         sessionId={ratingData.sessionId}
-        journalEntry={ratingData.journalEntry}
+        workoutLogId={ratingData.workoutLogId}
       />
       <OnboardingSurvey
         open={onboardingOpen}

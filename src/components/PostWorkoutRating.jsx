@@ -2,14 +2,14 @@ import { useState, useCallback, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { localDateStr } from '../lib/dates';
-import { sendTag } from '../lib/oneSignal';
+import { loggedExerciseNames, updateWorkoutRow } from '../lib/workoutLog';
 import styles from './PostWorkoutRating.module.css';
 
 const INTENSITY_OPTIONS = ['Too easy', 'Just right', 'Too hard'];
 const COMPLETION_OPTIONS = ['Yes', 'Mostly', 'No, ran out of time'];
 const FEELING_OPTIONS = ['Great', 'Good', 'Tired', 'Drained'];
 
-export default function PostWorkoutRating({ open, onClose, onSaved, sessionLength, isImpromptu, exercisesCompleted, exerciseObjects, sessionId, journalEntry }) {
+export default function PostWorkoutRating({ open, onClose, onSaved, exerciseObjects, sessionId, workoutLogId }) {
   const { user, profile, refreshProfile } = useAuth();
   const [intensity, setIntensity] = useState('');
   const [completion, setCompletion] = useState('');
@@ -88,9 +88,16 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
       const { error: err } = await supabase.from('exercise_logs').insert(rows);
       if (err) console.error('[PostWorkoutRating] exercise log save failed:', err);
     }
+    // The row's exercise list follows exercise_logs, so details saved here
+    // count even if the user never submits the rating.
+    if (workoutLogId && rows.length > 0) {
+      const names = await loggedExerciseNames(user.id, sessionId, exerciseObjects);
+      const { error: syncErr } = await updateWorkoutRow(workoutLogId, { exercises_completed: names });
+      if (syncErr) console.error('[PostWorkoutRating] workout exercise sync failed:', syncErr);
+    }
     setExLogSaving(false);
     setExLogSaved(true);
-  }, [user, exLogData, exerciseObjects, sessionId]);
+  }, [user, exLogData, exerciseObjects, sessionId, workoutLogId]);
 
   const canSubmit = intensity && completion && feeling;
 
@@ -108,37 +115,35 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
       }))
       .filter((ex) => ex.name);
 
-    const payload = {
-      user_id: user.id,
-      date: localDateStr(),
-      session_length: sessionLength || 30,
-      intensity_rating: intensity,
-      completion_rating: completion,
-      feeling_rating: feeling,
-      is_impromptu: isImpromptu || false,
-      exercises_completed: [...(exercisesCompleted || []), ...cleanedExtras],
-      journal_entry: journalEntry || null,
-    };
+    // exercises_completed lists only exercises with an exercise_logs row for
+    // this session (logged in the player or from the details section above).
+    // Planned-but-skipped and removed exercises have no row, so they drop out.
+    // Read fresh so logs saved a moment ago are counted.
+    const loggedNames = await loggedExerciseNames(user.id, sessionId, exerciseObjects, alreadyLogged);
+    const exercisesCompleted = [...loggedNames, ...cleanedExtras];
 
-    console.log('[PostWorkoutRating] attempting insert:', payload);
-
-    // Save workout log — MUST destructure { error } since Supabase doesn't
-    // throw on DB errors (try/catch only covers network-level exceptions).
-    let insertError;
-    try {
-      ({ error: insertError } = await supabase
-        .from('workout_logs')
-        .insert(payload)
-        .select());
-    } catch (err) {
-      console.error('[PostWorkoutRating] unexpected error:', err);
-      setError(`Unexpected error: ${err.message || err}`);
+    // The workout row was written when the workout finished; ratings update
+    // that same row. If there is no row to update, or the update matches
+    // nothing, show an error. Never insert here: that would make a second row.
+    if (!workoutLogId) {
+      setError("Your workout isn't saved yet, so feedback can't be added. Close this and try again.");
       setSaving(false);
       return;
     }
-    if (insertError) {
-      console.error('[PostWorkoutRating] Supabase insert error:', insertError);
-      setError(`Save failed: ${insertError.message}`);
+    let writeError = null;
+    try {
+      ({ error: writeError } = await updateWorkoutRow(workoutLogId, {
+        intensity_rating: intensity,
+        completion_rating: completion,
+        feeling_rating: feeling,
+        exercises_completed: exercisesCompleted,
+      }));
+    } catch (err) {
+      writeError = err;
+    }
+    if (writeError) {
+      console.error('[PostWorkoutRating] update failed:', writeError);
+      setError("We couldn't update your workout, so your feedback wasn't saved. Please try again.");
       setSaving(false);
       return;
     }
@@ -152,12 +157,6 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
     setTimeout(() => onClose(), 1800);
 
     try {
-      // OneSignal tags — notification scheduling uses these
-      const totalSessions = (profile?.total_sessions || 0) + 1;
-      sendTag('last_session', localDateStr());
-      sendTag('total_sessions', String(totalSessions));
-      sendTag('session_completed_today', 'true');
-
       // Auto-adjust intensity level based on recent ratings
       const { data: recentLogs, error: fetchError } = await supabase
         .from('workout_logs')
@@ -191,7 +190,7 @@ export default function PostWorkoutRating({ open, onClose, onSaved, sessionLengt
       // the user or reopen the submit path.
       console.error('[PostWorkoutRating] post-save follow-up failed:', err);
     }
-  }, [canSubmit, user, saving, saved, profile, intensity, completion, feeling, sessionLength, isImpromptu, exercisesCompleted, extraExercises, journalEntry, refreshProfile, onSaved, onClose]);
+  }, [canSubmit, user, saving, saved, profile, intensity, completion, feeling, exerciseObjects, sessionId, workoutLogId, alreadyLogged, extraExercises, refreshProfile, onSaved, onClose]);
 
   const handleSkip = useCallback(() => {
     onClose();

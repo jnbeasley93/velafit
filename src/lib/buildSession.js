@@ -44,7 +44,7 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
  * @param {boolean} noMindGames   - Whether user opted out of mind games
  * @param {number} [intensityLevel=2] - User's current intensity level (1-5)
  * @param {Set<string>} [removedIds]   - Exercise ids the user marked removed; skipped unless nothing else fits
- * @returns {{ warmup: Array, main: Array, cooldown: Array, breakdown: Object }}
+ * @returns {{ warmup: Array, main: Array, breakdown: Object }}
  */
 export function buildSession(fitnessProfile, sessionMins, noMindGames, intensityLevel = 2, removedIds = null) {
   const pick = (category, count, level = intensityLevel) =>
@@ -52,36 +52,37 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   const breakdown = getTimeBreakdown(sessionMins, noMindGames);
   const workoutMins = breakdown.workout;
 
+  // One exercise per variant group across the whole session, warm-up included.
+  const usedIds = new Set();
+  const pickUnique = (category, count, level = intensityLevel) => {
+    const picked = [];
+    for (const ex of pick(category, 20, level)) {
+      if (picked.length >= count) break;
+      const key = variantKey(ex);
+      if (usedIds.has(key)) continue;
+      usedIds.add(key);
+      picked.push(ex);
+    }
+    return picked;
+  };
+
   // ── Warmup (5 min max, 2-3 exercises) ──
-  // Always: 1 light cardio + 1-2 mobility/core
-  const warmupCardio = pick('cardio', 1);
-  const warmupMobility = pick('core', 1);
-  // For 30+ min sessions, add one more warm-up
-  const extraWarmup = workoutMins >= 25
-    ? pick('legs', 1, Math.min(intensityLevel, 2))
-    : [];
-  const warmup = [...warmupCardio, ...warmupMobility, ...extraWarmup];
+  // Always: 1 light cardio + 1 core/mobility. 30+ min sessions add a leg move.
+  const warmup = [
+    ...pickUnique('cardio', 1),
+    ...pickUnique('core', 1),
+    ...(workoutMins >= 25 ? pickUnique('legs', 1, Math.min(intensityLevel, 2)) : []),
+  ];
 
-  // Deduct warmup time (~5 min)
+  // The warm-up is the only non-main block; the time that used to go to a
+  // cooldown goes to the main block, so the session still fills the minutes
+  // the user chose.
   const warmupTime = 5;
-
-  // ── Cooldown (always 2 stretches — use core/legs at low difficulty) ──
-  const cooldownPool = pick('core', 2, 2);
-  const cooldown = cooldownPool.slice(0, 2);
-  const cooldownTime = 3;
-
-  // ── Main block: fill remaining workout minutes ──
-  const mainMins = Math.max(workoutMins - warmupTime - cooldownTime, 5);
+  const mainMins = Math.max(workoutMins - warmupTime, 5);
 
   // Distribute across categories for balance (push, pull, legs, shoulders/arms)
   const categories = ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'shoulders', 'arms', 'core'];
   const mainExercises = [];
-  // Tracked by variant group so overlapping versions of one movement
-  // (e.g. the two windmills) never both land in a session.
-  let usedIds = new Set([
-    ...warmup.map(variantKey),
-    ...cooldown.map(variantKey),
-  ]);
   let remainingMins = mainMins;
   let catIndex = 0;
 
@@ -108,7 +109,6 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   return {
     warmup,
     main: mainExercises,
-    cooldown,
     breakdown,
   };
 }
