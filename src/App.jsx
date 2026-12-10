@@ -60,8 +60,17 @@ function getTodayName() {
     .slice(0, 3);
 }
 
+// Signed-in-only routes. While auth is still loading `user` is empty even for a
+// signed-in person, so redirecting then bounces them to the landing page (and on
+// to the dashboard) on every fresh load, such as a tapped notification or a deep
+// link. Wait for loading to finish, then decide.
+function RequireUser({ user, loading, children }) {
+  if (loading) return null;
+  return user ? children : <Navigate to="/" replace />;
+}
+
 function AppInner() {
-  const { user, onboardingCompleted, fitnessProfile, profile, userPlan } = useAuth();
+  const { user, loading, onboardingCompleted, fitnessProfile, profile, userPlan } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
@@ -215,7 +224,7 @@ function AppInner() {
         <Route
           path="/dashboard"
           element={
-            user ? (
+            <RequireUser user={user} loading={loading}>
               <Dashboard
                 onStartSession={handleStartSession}
                 onBuildPlan={() => setModalOpen(true)}
@@ -224,18 +233,16 @@ function AppInner() {
                 onEditSchedule={() => setEditScheduleOpen(true)}
                 logsVersion={logsVersion}
               />
-            ) : (
-              <Navigate to="/" replace />
-            )
+            </RequireUser>
           }
         />
         <Route
           path="/settle"
-          element={user ? <Settle /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><Settle /></RequireUser>}
         />
         <Route
           path="/sharpen"
-          element={user ? <Sharpen /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><Sharpen /></RequireUser>}
         />
         <Route
           path="/settings"
@@ -247,7 +254,7 @@ function AppInner() {
         />
         <Route
           path="/journal"
-          element={user ? <JournalHistory /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><JournalHistory /></RequireUser>}
         />
         <Route path="/about" element={<About />} />
         <Route path="/privacy" element={<Privacy />} />
@@ -256,19 +263,19 @@ function AppInner() {
             logged-in variant of the marketing page lives at /home. */}
         <Route
           path="/pricing"
-          element={<Navigate to={user ? '/home#pricing' : '/#pricing'} replace />}
+          element={loading ? null : <Navigate to={user ? '/home#pricing' : '/#pricing'} replace />}
         />
         <Route
           path="/nutrition"
-          element={user ? <Nutrition /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><Nutrition /></RequireUser>}
         />
         <Route
           path="/research"
-          element={user ? <Research /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><Research /></RequireUser>}
         />
         <Route
           path="/learn"
-          element={user ? <Learn /> : <Navigate to="/" replace />}
+          element={<RequireUser user={user} loading={loading}><Learn /></RequireUser>}
         />
         {/* Marketing page accessible even when logged in via direct path */}
         <Route
