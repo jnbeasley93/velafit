@@ -21,12 +21,27 @@
   animation: fadeInUp 0.35s ease;
   /* Accent for highlights on the --green-deep backdrop. */
   --install-accent: var(--gold);
+  /* Secondary text, panel and button-label colours. Light theme: cream on the
+     dark green backdrop. Dark theme overrides these below (dark ink on mint). */
+  --install-text-soft: rgba(245, 240, 232, 0.85);
+  --install-text-muted: rgba(245, 240, 232, 0.78);
+  --install-panel-bg: rgba(245, 240, 232, 0.08);
+  --install-panel-border: rgba(245, 240, 232, 0.18);
+  --install-url: var(--gold-light);
+  --install-on-gold: var(--green-deep);
 }
 
 /* In dark theme --green-deep resolves to a pale mint and --gold has almost
-   no contrast on it — use the dark green accent there instead. */
+   no contrast on it — use the dark green accent there instead, and dark ink
+   for every text colour that is cream-on-dark in the light theme. */
 :global([data-theme='dark']) .modal {
   --install-accent: var(--green-light);
+  --install-text-soft: rgba(30, 56, 40, 0.88);
+  --install-text-muted: rgba(30, 56, 40, 0.78);
+  --install-panel-bg: rgba(30, 56, 40, 0.07);
+  --install-panel-border: rgba(30, 56, 40, 0.28);
+  --install-url: var(--cream);
+  --install-on-gold: var(--cream);
 }
 
 @keyframes fadeInUp {
@@ -56,7 +71,7 @@
   font-size: 0.92rem;
   font-style: italic;
   font-weight: 300;
-  color: rgba(245, 240, 232, 0.78);
+  color: var(--install-text-soft);
   line-height: 1.55;
   margin-bottom: 1.8rem;
   max-width: 360px;
@@ -77,8 +92,8 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 0.95rem;
-  background: rgba(245, 240, 232, 0.06);
-  border: 1.5px solid rgba(245, 240, 232, 0.18);
+  background: var(--install-panel-bg);
+  border: 1.5px solid var(--install-panel-border);
   border-radius: 4px;
   font-family: 'DM Sans', sans-serif;
   font-size: 0.9rem;
@@ -93,7 +108,7 @@
   height: 1.6rem;
   border-radius: 50%;
   background: var(--gold);
-  color: var(--green-deep);
+  color: var(--install-on-gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,8 +221,8 @@
 .urlBox {
   width: 100%;
   padding: 1.3rem 1rem;
-  background: rgba(245, 240, 232, 0.08);
-  border: 1.5px solid var(--gold);
+  background: var(--install-panel-bg);
+  border: 1.5px solid var(--install-accent);
   border-radius: 4px;
   margin-bottom: 1.6rem;
   display: flex;
@@ -222,13 +237,13 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(245, 240, 232, 0.6);
+  color: var(--install-text-muted);
 }
 
 .url {
   font-family: 'Space Mono', monospace;
   font-size: 1.05rem;
-  color: var(--gold);
+  color: var(--install-url);
   font-weight: 600;
   word-break: break-all;
 }
@@ -238,7 +253,7 @@
   max-width: 360px;
   padding: 0.9rem 1.4rem;
   background: var(--gold);
-  color: var(--green-deep);
+  color: var(--install-on-gold);
   border: none;
   border-radius: 2px;
   font-family: 'DM Sans', sans-serif;
@@ -256,7 +271,7 @@
 .btnSkip {
   background: none;
   border: none;
-  color: rgba(245, 240, 232, 0.55);
+  color: var(--install-text-muted);
   font-family: 'DM Sans', sans-serif;
   font-size: 0.8rem;
   cursor: pointer;
