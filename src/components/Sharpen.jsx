@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import SudokuGame from './SudokuGame';
@@ -35,8 +35,14 @@ function computeMindStreak(logs) {
 }
 
 export default function Sharpen() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
+  // Once someone has been signed in on this page, a dropped session (expired
+  // refresh token, a second tab rotating it) must not swap the game for a
+  // redirect: they leave only by tapping Done. Render-time adjustment, same
+  // pattern as App.
+  const [hadUser, setHadUser] = useState(false);
+  if (user && !hadUser) setHadUser(true);
   const goDone = useCallback(() => navigate('/dashboard'), [navigate]);
   const [mindLogs, setMindLogs] = useState([]);
   // A saved choice can be a game that no longer exists (e.g. the removed
@@ -67,16 +73,10 @@ export default function Sharpen() {
   const mindStreak = computeMindStreak(mindLogs);
   const totalCompleted = mindLogs.filter((l) => l.completed).length;
 
-  if (!user) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.container}>
-          <h1 className={styles.pageTitle}>Sharpen</h1>
-          <p className={styles.pageSub}>Please sign in to use this space.</p>
-        </div>
-      </div>
-    );
-  }
+  // Auth is still loading on a fresh load; deciding now would bounce a
+  // signed-in person. Signed-out visitors go to the landing page.
+  if (loading) return null;
+  if (!user && !hadUser) return <Navigate to="/" replace />;
 
   const ActiveComponent = GAMES.find((g) => g.id === activeGame)?.Component || SudokuGame;
 

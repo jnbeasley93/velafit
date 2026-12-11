@@ -24,6 +24,13 @@ export default function Navbar({ onGetStarted, onLogin, onFeedback }) {
 
   const closeMenu = () => setMenuOpen(false);
 
+  // Sharpen stays put when a session drops (so a finished game isn't lost), so
+  // an explicit sign-out has to leave it itself.
+  const handleSignOut = async () => {
+    await signOut();
+    if (location.pathname === '/sharpen') navigate('/');
+  };
+
   // Safety net: close the mobile menu on any route change (render-time state
   // adjustment instead of an effect — avoids a cascading re-render).
   const [prevPath, setPrevPath] = useState(location.pathname);
@@ -114,7 +121,7 @@ export default function Navbar({ onGetStarted, onLogin, onFeedback }) {
             >
               {theme === 'dark' ? '☀️' : '🌙'}
             </button>
-            <button className={styles.signOutBtn} onClick={signOut}>
+            <button className={styles.signOutBtn} onClick={handleSignOut}>
               Sign Out
             </button>
           </>

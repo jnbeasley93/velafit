@@ -242,7 +242,9 @@ function AppInner() {
         />
         <Route
           path="/sharpen"
-          element={<RequireUser user={user} loading={loading}><Sharpen /></RequireUser>}
+          // Sharpen guards itself: it redirects a signed-out visitor, but never
+          // pulls a game's end screen out from under someone mid-visit.
+          element={<Sharpen />}
         />
         <Route
           path="/settings"
