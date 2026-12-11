@@ -9,7 +9,7 @@ import {
 import styles from './InstallPrompt.module.css';
 
 export const INSTALL_PROMPTED_KEY = 'vela_install_prompted';
-const APP_URL = 'vela-fitness.vercel.app';
+const APP_URL = 'velafit.app';
 
 export function detectPlatform() {
   if (typeof navigator === 'undefined') return 'desktop';
@@ -48,7 +48,7 @@ export const INSTALL_CONTENT = {
   desktop: {
     title: 'Get VelaFit on your phone',
     vela:
-      'Open vela-fitness.vercel.app on your phone and add it to your home screen for the full app experience.',
+      'Open velafit.app on your phone and add it to your home screen for the full app experience.',
     steps: [],
     showArrow: false,
   },

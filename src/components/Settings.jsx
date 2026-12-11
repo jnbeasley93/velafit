@@ -501,7 +501,7 @@ function InstallInstructionsSection() {
                   fontWeight: 600,
                 }}
               >
-                vela-fitness.vercel.app
+                velafit.app
               </div>
             </div>
           ) : (
