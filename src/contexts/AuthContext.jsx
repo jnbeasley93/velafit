@@ -84,7 +84,11 @@ export function AuthProvider({ children }) {
   }, [session, userPlan]);
 
   const signUp = useCallback(async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: 'https://velafit.app/dashboard' },
+    });
     if (error) throw error;
     return data;
   }, []);
