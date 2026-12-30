@@ -2535,6 +2535,15 @@ export function isBodyweight(ex) {
 }
 
 /**
+ * What a user would call "bodyweight": no equipment, a household object, or a
+ * pull-up bar (dead hangs, pull-ups, hanging leg raises are just your own
+ * weight). Tags stay as they are; this only widens what the gym-day cap counts.
+ */
+export function looksBodyweight(ex) {
+  return ex.equipment.every((tag) => BODYWEIGHT_TAGS.has(tag) || tag === 'pull-up-bar');
+}
+
+/**
  * True when the inventory in play has any equipment at all (so "home with
  * equipment" is possible). Bodyweight-only inventories return false.
  */
@@ -2610,8 +2619,10 @@ export function getExercisesForProfile(fitnessProfile, category, count = 5, inte
     // Gym mode never serves moves that lean on a household object
     if (gymMode && ex.equipment.includes('household')) return false;
 
-    if (options.bodyweight === 'only' && !isBodyweight(ex)) return false;
-    if (options.bodyweight === 'exclude' && isBodyweight(ex)) return false;
+    // options.visible widens "bodyweight" to what the user would call it (pull-up-bar moves too)
+    const isBw = options.visible ? looksBodyweight : isBodyweight;
+    if (options.bodyweight === 'only' && !isBw(ex)) return false;
+    if (options.bodyweight === 'exclude' && isBw(ex)) return false;
 
     return true;
   });

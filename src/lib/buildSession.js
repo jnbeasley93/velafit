@@ -1,4 +1,4 @@
-import { getExercisesForProfile, variantKey, isGymMode, hasEquipment, isBodyweight } from '../data/workouts';
+import { getExercisesForProfile, variantKey, isGymMode, hasEquipment, isBodyweight, looksBodyweight } from '../data/workouts';
 
 /**
  * Time breakdown: given total session minutes and mind-game preference,
@@ -40,7 +40,8 @@ function estimateExerciseMinutes(exercise, intensityLevel) {
 // allows, one finisher. Everything between them needs equipment.
 const FINISHER_MIN_MAIN_MINS = 8;   // keep at least this much main work after reserving the finisher
 const GYM_WARMUP_MINS_EACH = 2;     // minutes budgeted per gym warm-up exercise (the usual warm-up is 5)
-const HOME_BODYWEIGHT_SHARE = 3;    // home with equipment: at most 1 in 3 main exercises is bodyweight
+const GYM_BODYWEIGHT_CAP = 2;       // gym session total, warm-up + main + finisher, bar moves included
+const HOME_BODYWEIGHT_SHARE = 3;   // home with equipment: at most 1 in 3 main exercises is bodyweight
 
 /**
  * Build a workout session from the user's fitness profile.
@@ -137,18 +138,30 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
   const capHomeBodyweight = !gymMode && hasEquipment(fitnessProfile);
   const mainExercises = [];
   let mainBodyweight = 0;
+  // Gym cap, counted across every slot by what a user would call bodyweight
+  // (pull-up-bar moves included): warm-up + finisher + main <= 2. The warm-up
+  // and finisher are already bodyweight, so main gets whatever is left.
+  let gymBodyweightLeft = gymMode
+    ? Math.max(GYM_BODYWEIGHT_CAP - warmup.filter(looksBodyweight).length - (finisher ? 1 : 0), 0)
+    : 0;
   let remainingMins = mainMins;
   let catIndex = 0;
 
   while (remainingMins > 0 && catIndex < 20) {
     const category = categories[catIndex % categories.length];
-    // Gym main work always needs equipment. At home a bodyweight exercise is
-    // allowed only when it keeps bodyweight at or under 1 in 3 of the main block.
+    // Gym main work needs equipment; a pull-up-bar move only while the cap has
+    // room. At home a bodyweight exercise is allowed only when it keeps
+    // bodyweight at or under 1 in 3 of the main block.
     const bodyweightAllowed = capHomeBodyweight
       && mainBodyweight + 1 <= Math.floor((mainExercises.length + 1) / HOME_BODYWEIGHT_SHARE);
-    const mainOptions = gymMode || (capHomeBodyweight && !bodyweightAllowed)
-      ? { bodyweight: 'exclude' }
-      : {};
+    let mainOptions = {};
+    if (gymMode) {
+      mainOptions = gymBodyweightLeft > 0
+        ? { bodyweight: 'exclude' }                    // bar moves still allowed
+        : { bodyweight: 'exclude', visible: true };    // cap spent: nothing bodyweight-looking
+    } else if (capHomeBodyweight && !bodyweightAllowed) {
+      mainOptions = { bodyweight: 'exclude' };
+    }
     const candidates = getExercisesForProfile(fitnessProfile, category, 20, intensityLevel, removedIds, mainOptions)
       .filter((e) => !usedIds.has(variantKey(e)));
 
@@ -162,6 +175,7 @@ export function buildSession(fitnessProfile, sessionMins, noMindGames, intensity
       }
       mainExercises.push(ex);
       if (isBodyweight(ex)) mainBodyweight++;
+      if (gymMode && looksBodyweight(ex)) gymBodyweightLeft--;
       usedIds.add(variantKey(ex));
       remainingMins -= exTime;
     }
